@@ -1,0 +1,541 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ table_name|replace('_', ' ')|title }} | Database Manager{% endblock %}
+
+{% block page_heading %}Database Manager{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 database-records-page">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('database_manager.index') }}"
+               class="btn btn-sm btn-light border mb-3">
+                <i class="bi bi-arrow-left me-1"></i>
+                Database Manager
+            </a>
+
+            <h3 class="fw-bold mb-1">
+                {{ table_name|replace('_', ' ')|title }}
+            </h3>
+
+            <p class="text-muted mb-0">
+                View and manage records in this database table.
+            </p>
+        </div>
+
+        {% if has_primary_key %}
+            <a href="{{ url_for('database_manager.create_record', table_name=table_name) }}"
+               class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add New Record
+            </a>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="record-stat-card">
+                <div class="record-stat-icon blue">
+                    <i class="bi bi-database"></i>
+                </div>
+                <div>
+                    <span>Total Records</span>
+                    <h4>{{ "{:,}".format(total_records) }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="record-stat-card">
+                <div class="record-stat-icon green">
+                    <i class="bi bi-columns-gap"></i>
+                </div>
+                <div>
+                    <span>Visible Columns</span>
+                    <h4>{{ columns|length }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="record-stat-card">
+                <div class="record-stat-icon purple">
+                    <i class="bi bi-files"></i>
+                </div>
+                <div>
+                    <span>Current Page</span>
+                    <h4>{{ page }} / {{ total_pages }}</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="database-record-card">
+
+        <div class="database-record-header">
+            <div>
+                <h5 class="fw-bold mb-1">Table Records</h5>
+                <p class="text-muted mb-0">
+                    Showing up to {{ records_per_page }} records per page.
+                </p>
+            </div>
+
+            <span class="table-name-badge">
+                {{ table_name }}
+            </span>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('database_manager.table_records', table_name=table_name) }}"
+              class="database-search-form">
+
+            <div class="search-input-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="search"
+                       name="q"
+                       value="{{ search }}"
+                       class="form-control"
+                       placeholder="Search records...">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            {% if search %}
+                <a href="{{ url_for('database_manager.table_records', table_name=table_name) }}"
+                   class="btn btn-light border">
+                    Clear
+                </a>
+            {% endif %}
+        </form>
+
+        {% if records %}
+
+            <div class="table-responsive database-record-table-wrapper">
+
+                <table class="table database-record-table align-middle">
+
+                    <thead>
+                        <tr>
+                            {% for column in columns %}
+                                <th>
+                                    {{ column.name|replace('_', ' ')|title }}
+                                </th>
+                            {% endfor %}
+
+                            {% if has_primary_key %}
+                                <th class="text-end">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+
+                                {% for column in columns %}
+                                    {% set value = record[column.name] %}
+
+                                    <td>
+                                        {% if value is none %}
+                                            <span class="text-muted">—</span>
+                                        {% elif value is sameas true %}
+                                            <span class="badge bg-success-subtle text-success">
+                                                Yes
+                                            </span>
+                                        {% elif value is sameas false %}
+                                            <span class="badge bg-secondary-subtle text-secondary">
+                                                No
+                                            </span>
+                                        {% else %}
+                                            <span class="record-cell-value"
+                                                  title="{{ value }}">
+                                                {{ value|string|truncate(75, True, '...') }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+
+                                {% if has_primary_key %}
+                                    <td class="text-end">
+                                        <div class="record-actions">
+
+                                            <a href="{{ url_for(
+                                                'database_manager.edit_record',
+                                                table_name=table_name,
+                                                record_key=record.record_key
+                                            ) }}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Edit record">
+                                                <i class="bi bi-pencil"></i>
+                                                <span>Edit</span>
+                                            </a>
+
+                                            <form method="POST"
+                                                  action="{{ url_for(
+                                                    'database_manager.delete_record',
+                                                    table_name=table_name,
+                                                    record_key=record.record_key
+                                                  ) }}"
+                                                  onsubmit="return confirm('Are you sure you want to delete this record? This action cannot be undone.');">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Delete record">
+                                                    <i class="bi bi-trash"></i>
+                                                    <span>Delete</span>
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                {% endif %}
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="database-pagination">
+
+                <div class="pagination-info">
+                    Page {{ page }} of {{ total_pages }}
+                    <span class="mx-1">·</span>
+                    {{ "{:,}".format(total_records) }} records
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    {% if page > 1 %}
+                        <a href="{{ url_for('database_manager.table_records', table_name=table_name, page=page-1, q=search) }}"
+                           class="btn btn-light border btn-sm">
+                            <i class="bi bi-chevron-left me-1"></i>
+                            Previous
+                        </a>
+                    {% else %}
+                        <button class="btn btn-light border btn-sm" disabled>
+                            Previous
+                        </button>
+                    {% endif %}
+
+                    {% if page < total_pages %}
+                        <a href="{{ url_for('database_manager.table_records', table_name=table_name, page=page+1, q=search) }}"
+                           class="btn btn-light border btn-sm">
+                            Next
+                            <i class="bi bi-chevron-right ms-1"></i>
+                        </a>
+                    {% else %}
+                        <button class="btn btn-light border btn-sm" disabled>
+                            Next
+                        </button>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        {% else %}
+
+            <div class="database-empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+
+                {% if search %}
+                    <h5>No matching records</h5>
+                    <p>No records matched your search for <strong>{{ search }}</strong>.</p>
+
+                    <a href="{{ url_for('database_manager.table_records', table_name=table_name) }}"
+                       class="btn btn-outline-primary btn-sm">
+                        Clear Search
+                    </a>
+                {% else %}
+                    <h5>No records found</h5>
+                    <p>This database table currently has no records.</p>
+
+                    {% if has_primary_key %}
+                        <a href="{{ url_for('database_manager.create_record', table_name=table_name) }}"
+                           class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add First Record
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<style>
+.database-records-page {
+    color: #111827;
+}
+
+.record-stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 95px;
+}
+
+.record-stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.record-stat-icon.blue {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.record-stat-icon.green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.record-stat-icon.purple {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.record-stat-card span {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.record-stat-card h4 {
+    margin: 3px 0 0;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.database-record-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.database-record-header {
+    padding: 21px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.database-record-header h5 {
+    font-size: 16px;
+}
+
+.database-record-header p {
+    font-size: 13px;
+}
+
+.table-name-badge {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.database-search-form {
+    padding: 18px 21px;
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-input-wrapper i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+
+.search-input-wrapper input {
+    padding-left: 38px;
+    min-height: 40px;
+    border-color: #e5e7eb;
+    font-size: 14px;
+}
+
+.database-search-form .btn {
+    min-height: 40px;
+    font-size: 13px;
+}
+
+.database-record-table {
+    margin-bottom: 0;
+    min-width: 850px;
+}
+
+.database-record-table thead th {
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 14px 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.database-record-table tbody td {
+    padding: 13px 16px;
+    font-size: 13px;
+    color: #374151;
+    border-color: #f1f5f9;
+}
+
+.record-cell-value {
+    display: inline-block;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.record-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.record-actions form {
+    margin: 0;
+}
+
+.record-actions .btn {
+    font-size: 12px;
+}
+
+.database-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 17px 21px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.pagination-info {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.database-empty-state {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.empty-state-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #6b7280;
+    border-radius: 50%;
+    font-size: 24px;
+}
+
+.database-empty-state h5 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.database-empty-state p {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+@media (max-width: 576px) {
+    .database-record-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .database-search-form {
+        padding: 14px;
+    }
+
+    .search-input-wrapper {
+        flex-basis: 100%;
+    }
+
+    .database-search-form button,
+    .database-search-form a {
+        flex: 1;
+    }
+
+    .database-pagination {
+        padding: 14px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .database-pagination > div:last-child {
+        width: 100%;
+    }
+
+    .database-pagination > div:last-child .btn {
+        flex: 1;
+    }
+}
+</style>
+
+{% endblock %}

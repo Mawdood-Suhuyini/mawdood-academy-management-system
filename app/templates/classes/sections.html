@@ -1,0 +1,247 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ school_class.name }} Sections | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h4 class="fw-bold mb-1">{{ school_class.name }} Sections</h4>
+        <p class="text-muted mb-0">
+            Manage the separate groups under {{ school_class.name }}.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('classes.index') }}" class="btn btn-light border">
+            <i class="bi bi-arrow-left me-1"></i> Back to Classes
+        </a>
+
+        {% if school_class.is_active and school_class.has_sections %}
+        <a href="{{ url_for('classes.create_section', class_id=school_class.id) }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Add Section
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if not school_class.has_sections %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5 px-3">
+        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex p-3 mb-3">
+            <i class="bi bi-people fs-2"></i>
+        </div>
+
+        <h5 class="fw-bold">Single-Grouping Class</h5>
+
+        <p class="text-muted mb-3">
+            {{ school_class.name }} operates as one group and does not require
+            separately managed sections.
+        </p>
+
+        <a href="{{ url_for('classes.index') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Classes
+        </a>
+    </div>
+</div>
+
+{% else %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-sm-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                    <i class="bi bi-mortarboard fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Selected Class</div>
+                    <h5 class="fw-bold mb-0">{{ school_class.name }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-info bg-opacity-10 text-info p-3">
+                    <i class="bi bi-diagram-3 fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Total Sections</div>
+                    <h5 class="fw-bold mb-0">{{ class_sections|length }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% if not school_class.is_active %}
+<div class="alert alert-warning border-0">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    This class is inactive. Activate it before adding new sections.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white border-0 py-3">
+        <div>
+            <h6 class="fw-bold mb-1">Sections in {{ school_class.name }}</h6>
+            <p class="text-muted small mb-0">
+                Each section is managed independently.
+            </p>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+
+        {% if class_sections %}
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Section</th>
+                        <th>Full Class Name</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for section in class_sections %}
+
+                    <tr>
+
+                        <td class="ps-3 fw-semibold">
+                            {{ section.name }}
+                        </td>
+
+                        <td>
+                            <span class="fw-medium">
+                                {{ school_class.name }} {{ section.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if section.is_active %}
+                                <span class="badge bg-success-subtle text-success">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-3">
+
+                            <div class="d-flex justify-content-end gap-2">
+
+                                <a
+                                    href="{{ url_for('classes.edit_section', section_id=section.id) }}"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Edit section"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('classes.toggle_section_status', section_id=section.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to change this section status?');"
+                                >
+                                    {{ form.hidden_tag() }}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm {% if section.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                                        title="{% if section.is_active %}Deactivate{% else %}Activate{% endif %}"
+                                    >
+                                        {% if section.is_active %}
+                                            <i class="bi bi-pause-circle"></i>
+                                        {% else %}
+                                            <i class="bi bi-play-circle"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5 px-3">
+            <i class="bi bi-diagram-3 text-muted display-4"></i>
+
+            <h6 class="fw-bold mt-3">No Sections Created</h6>
+
+            <p class="text-muted small">
+                Add sections such as A and B under {{ school_class.name }}.
+            </p>
+
+            {% if school_class.is_active %}
+            <a
+                href="{{ url_for('classes.create_section', class_id=school_class.id) }}"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-plus-lg me-1"></i> Add First Section
+            </a>
+            {% endif %}
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endif %}
+
+<style>
+    .table th {
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .table td {
+        font-size: 13px;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 575.98px) {
+        .table {
+            min-width: 520px;
+        }
+    }
+</style>
+
+{% endblock %}

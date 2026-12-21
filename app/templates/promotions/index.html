@@ -1,0 +1,194 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Promotion & Transfer{% endblock %}
+
+{% block page_heading %}
+Student Promotion & Transfer
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="student-promotion-intro mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="promotion-icon">
+                <i class="bi bi-arrow-up-circle"></i>
+            </div>
+            <div>
+                <h4 class="mb-1">Academic Year Promotion</h4>
+                <p class="mb-0">
+                    Move students from their current class into the next
+                    academic year while preserving their academic history.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+            <div class="card promotion-card">
+                <div class="card-header">
+                    <h5 class="mb-1">Start Promotion</h5>
+                    <p class="text-muted mb-0 small">
+                        Select the previous academic year, new academic year
+                        and class section.
+                    </p>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Previous Academic Year
+                                </label>
+
+                                <select
+                                    name="source_year_id"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select previous year</option>
+
+                                    {% for year in academic_years %}
+                                    <option
+                                        value="{{ year.id }}"
+                                        {% if active_year and year.id == active_year.id %}selected{% endif %}
+                                    >
+                                        {{ year.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    New Academic Year
+                                </label>
+
+                                <select
+                                    name="target_year_id"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select new year</option>
+
+                                    {% for year in academic_years %}
+                                    <option
+                                        value="{{ year.id }}"
+                                        {% if not year.is_active %}selected{% endif %}
+                                    >
+                                        {{ year.name }}
+                                        {% if year.is_active %}(Active){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">
+                                    Class and Section
+                                </label>
+
+                                <select
+                                    name="source_section_id"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select class section</option>
+
+                                    {% for section in sections %}
+                                    <option value="{{ section.id }}">
+                                        {{ section.school_class.name }}{{ section.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="promotion-notice mt-4">
+                            <i class="bi bi-info-circle"></i>
+                            <span>
+                                Students will be displayed for review before
+                                any promotion is confirmed. Their previous
+                                enrollment records will be preserved.
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button
+                                type="submit"
+                                class="btn btn-primary px-4"
+                            >
+                                <i class="bi bi-arrow-right-circle me-2"></i>
+                                Continue to Preview
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card promotion-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Important Information</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="promotion-info-item">
+                        <i class="bi bi-shield-check"></i>
+                        <div>
+                            <h6>Protected Records</h6>
+                            <p>
+                                Previous academic records are not deleted
+                                during promotion.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="promotion-info-item">
+                        <i class="bi bi-people"></i>
+                        <div>
+                            <h6>Bulk Promotion</h6>
+                            <p>
+                                Process students in a class section together.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="promotion-info-item">
+                        <i class="bi bi-pencil-square"></i>
+                        <div>
+                            <h6>Review Before Confirmation</h6>
+                            <p>
+                                Review each student's proposed destination
+                                before saving.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="promotion-info-item">
+                        <i class="bi bi-mortarboard"></i>
+                        <div>
+                            <h6>Graduation</h6>
+                            <p>
+                                Students completing JHS 3 can be marked
+                                as graduated.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

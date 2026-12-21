@@ -1,0 +1,327 @@
+
+{% extends "base.html" %}
+
+{% block title %}Weekly Student Attendance{% endblock %}
+
+{% block page_heading %}
+Weekly Student Attendance
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="attendance-intro mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="attendance-intro-icon">
+                <i class="bi bi-calendar2-check"></i>
+            </div>
+            <div>
+                <h4 class="mb-1">Student Attendance</h4>
+                <p class="mb-0">
+                    Record and manage weekly attendance for your assigned
+                    class sections.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card attendance-card mb-4">
+        <div class="card-header">
+            <h5 class="mb-1">Select Attendance Details</h5>
+            <p class="text-muted small mb-0">
+                Choose the academic year, term, class section and week.
+            </p>
+        </div>
+
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('attendance.index') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label">Academic Year</label>
+                        <select
+                            name="academic_year_id"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">Select academic year</option>
+
+                            {% for year in academic_years %}
+                            <option
+                                value="{{ year.id }}"
+                                {% if selected_year and selected_year.id == year.id %}selected{% endif %}
+                            >
+                                {{ year.name }}
+                                {% if year.is_active %}(Active){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label">Term</label>
+                        <select
+                            name="term_id"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">Select term</option>
+
+                            {% for term in terms %}
+                            <option
+                                value="{{ term.id }}"
+                                {% if selected_term and selected_term.id == term.id %}selected{% endif %}
+                            >
+                                {{ term.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label">Class and Section</label>
+                        <select
+                            name="class_section_id"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">Select class</option>
+
+                            {% for section in sections %}
+                            <option
+                                value="{{ section.id }}"
+                                {% if selected_section and selected_section.id == section.id %}selected{% endif %}
+                            >
+                                {{ section.school_class.name }}{{ section.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label">Week Starting</label>
+                        <input
+                            type="date"
+                            name="week_start"
+                            class="form-control"
+                            value="{{ week_start_value }}"
+                            required
+                        >
+                        <small class="text-muted">
+                            Select the Monday of the week.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-search me-2"></i>
+                        Load Students
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    {% if attendance_dates %}
+
+    <div class="attendance-overview mb-4">
+        <div>
+            <span class="overview-label">Selected Class</span>
+            <h5>
+                {{ selected_section.school_class.name }}{{ selected_section.name }}
+            </h5>
+        </div>
+
+        <div>
+            <span class="overview-label">Academic Year</span>
+            <h5>{{ selected_year.name }}</h5>
+        </div>
+
+        <div>
+            <span class="overview-label">Term</span>
+            <h5>{{ selected_term.name }}</h5>
+        </div>
+
+        <div>
+            <span class="overview-label">Students</span>
+            <h5>{{ students|length }}</h5>
+        </div>
+    </div>
+
+    {% if students %}
+
+    <div class="card attendance-card">
+        <div class="card-header attendance-table-header">
+            <div>
+                <h5 class="mb-1">Attendance Register</h5>
+                <p class="text-muted small mb-0">
+                    Mark each student Present or Absent for every school day.
+                </p>
+            </div>
+
+            <span class="attendance-count">
+                {{ students|length }} Students
+            </span>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" action="{{ url_for('attendance.save') }}">
+                {{ form.hidden_tag() }}
+
+                <input
+                    type="hidden"
+                    name="academic_year_id"
+                    value="{{ selected_year.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="term_id"
+                    value="{{ selected_term.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="class_section_id"
+                    value="{{ selected_section.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="week_start"
+                    value="{{ week_start_value }}"
+                >
+
+                <div class="table-responsive">
+                    <table class="table attendance-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th class="student-column">Student</th>
+
+                                {% for attendance_date in attendance_dates %}
+                                <th class="text-center">
+                                    {{ weekday_names[attendance_date.weekday()] }}
+                                    <small>
+                                        {{ attendance_date.strftime('%d %b') }}
+                                    </small>
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for student in students %}
+                            <tr>
+                                <td class="student-column">
+                                    <div class="student-name">
+                                        {{ student.first_name }}
+                                        {% if student.middle_name %}
+                                            {{ student.middle_name }}
+                                        {% endif %}
+                                        {{ student.last_name }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        {{ student.student_id }}
+                                    </small>
+
+                                    <input
+                                        type="hidden"
+                                        name="student_ids"
+                                        value="{{ student.id }}"
+                                    >
+                                </td>
+
+                                {% for attendance_date in attendance_dates %}
+
+                                {% set current_status = attendance_records.get((student.id, attendance_date)) %}
+
+                                <td class="text-center">
+                                    <div class="attendance-choice">
+
+                                        <label
+                                            class="attendance-option present-option
+                                            {% if current_status == 'present' %}selected{% endif %}"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="attendance_{{ student.id }}_{{ attendance_date.isoformat() }}"
+                                                value="present"
+                                                {% if current_status == 'present' %}checked{% endif %}
+                                                required
+                                            >
+                                            <span>P</span>
+                                        </label>
+
+                                        <label
+                                            class="attendance-option absent-option
+                                            {% if current_status == 'absent' %}selected{% endif %}"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="attendance_{{ student.id }}_{{ attendance_date.isoformat() }}"
+                                                value="absent"
+                                                {% if current_status == 'absent' %}checked{% endif %}
+                                                required
+                                            >
+                                            <span>A</span>
+                                        </label>
+
+                                    </div>
+                                </td>
+
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="attendance-legend mt-3">
+                    <span>
+                        <strong class="legend-present">P</strong>
+                        Present
+                    </span>
+
+                    <span>
+                        <strong class="legend-absent">A</strong>
+                        Absent
+                    </span>
+                </div>
+
+                <div class="attendance-save-area mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-2"></i>
+                        Save Attendance
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="card attendance-empty">
+        <i class="bi bi-people"></i>
+        <h5>No Students Found</h5>
+        <p>
+            There are no enrolled active students in this class section
+            for the selected week.
+        </p>
+    </div>
+
+    {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

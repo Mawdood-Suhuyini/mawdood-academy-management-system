@@ -1,0 +1,703 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Report Card | Mawdood Academy{% endblock %}
+{% block page_heading %}Student Report Card{% endblock %}
+
+{% block styles %}
+<style>
+    .report-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding-bottom: 35px;
+    }
+
+    .report-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .toolbar-button {
+        min-height: 40px;
+        padding: 0 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #374151;
+    }
+
+    .toolbar-button:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .print-button {
+        background: #0891b2;
+        border-color: #0891b2;
+        color: #ffffff;
+    }
+
+    .print-button:hover {
+        background: #0e7490;
+        color: #ffffff;
+    }
+
+    .report-sheet {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        padding: 30px;
+        color: #111827;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
+    }
+
+    .school-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+        padding-bottom: 18px;
+        border-bottom: 2px solid #0891b2;
+    }
+
+    .school-logo {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .school-name {
+        font-size: 25px;
+        font-weight: 800;
+        color: #111827;
+        margin: 0 0 5px;
+        text-transform: uppercase;
+    }
+
+    .school-subtitle {
+        color: #64748b;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .report-heading {
+        text-align: center;
+        margin: 18px 0;
+    }
+
+    .report-heading h2 {
+        font-size: 17px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin: 0 0 5px;
+        letter-spacing: .7px;
+    }
+
+    .report-heading p {
+        font-size: 12px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .student-information {
+        display: grid;
+        grid-template-columns: 1fr 115px;
+        gap: 20px;
+        margin-bottom: 20px;
+        align-items: start;
+    }
+
+    .student-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 20px;
+    }
+
+    .detail-item {
+        border-bottom: 1px dotted #cbd5e1;
+        padding-bottom: 6px;
+    }
+
+    .detail-item span {
+        display: block;
+        font-size: 10px;
+        color: #64748b;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .detail-item strong {
+        font-size: 12px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .student-photo {
+        width: 110px;
+        height: 125px;
+        object-fit: cover;
+        border: 1px solid #cbd5e1;
+        padding: 3px;
+        background: #ffffff;
+    }
+
+    .photo-placeholder {
+        width: 110px;
+        height: 125px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        font-size: 30px;
+    }
+
+    .performance-title {
+        background: #e0f2fe;
+        color: #0c4a6e;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 9px 11px;
+        margin: 18px 0 0;
+        border: 1px solid #bae6fd;
+        border-bottom: none;
+    }
+
+    .marks-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    .marks-table th,
+    .marks-table td {
+        border: 1px solid #cbd5e1;
+        padding: 9px 7px;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .marks-table th {
+        background: #f1f5f9;
+        color: #334155;
+        font-weight: 750;
+    }
+
+    .marks-table td:first-child,
+    .marks-table th:first-child {
+        text-align: left;
+        padding-left: 10px;
+    }
+
+    .marks-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .marks-table tfoot td {
+        background: #f1f5f9;
+        font-weight: 800;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 17px;
+    }
+
+    .summary-box {
+        border: 1px solid #cbd5e1;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .summary-box span {
+        display: block;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .summary-box strong {
+        font-size: 17px;
+        font-weight: 800;
+        color: #111827;
+    }
+
+    .attendance-line {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid #cbd5e1;
+        padding: 12px;
+        margin-top: 15px;
+        font-size: 11px;
+    }
+
+    .attendance-line strong {
+        color: #111827;
+    }
+
+    .remarks-heading {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin: 22px 0 12px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    .handwritten-field {
+        margin-bottom: 19px;
+    }
+
+    .handwritten-field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .writing-line {
+        height: 26px;
+        border-bottom: 1px solid #94a3b8;
+    }
+
+    .signature-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 45px;
+        margin-top: 38px;
+    }
+
+    .signature-line {
+        border-top: 1px solid #475569;
+        padding-top: 7px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .report-footer {
+        text-align: center;
+        border-top: 1px solid #cbd5e1;
+        margin-top: 25px;
+        padding-top: 10px;
+        color: #64748b;
+        font-size: 10px;
+    }
+
+    .incomplete-notice {
+        margin-top: 12px;
+        padding: 9px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        font-size: 10px;
+    }
+
+    @media (max-width: 600px) {
+        .report-sheet {
+            padding: 17px;
+        }
+
+        .school-header {
+            gap: 10px;
+        }
+
+        .school-logo {
+            width: 60px;
+            height: 60px;
+        }
+
+        .school-name {
+            font-size: 17px;
+        }
+
+        .student-information {
+            grid-template-columns: 1fr 85px;
+            gap: 10px;
+        }
+
+        .student-photo,
+        .photo-placeholder {
+            width: 85px;
+            height: 105px;
+        }
+
+        .student-details {
+            gap: 10px;
+        }
+
+        .marks-table th,
+        .marks-table td {
+            padding: 7px 4px;
+            font-size: 9px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+        }
+
+        .sidebar,
+        .navbar,
+        .topbar,
+        .report-toolbar,
+        footer {
+            display: none !important;
+        }
+
+        .main-content,
+        .content,
+        .container,
+        .container-fluid {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .report-page {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        .report-sheet {
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .school-header,
+        .performance-title,
+        .marks-table th,
+        .marks-table tfoot td,
+        .summary-box,
+        .attendance-line {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .marks-table tr,
+        .student-information,
+        .summary-grid,
+        .signature-section,
+        .handwritten-field {
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="report-page">
+
+    <div class="report-toolbar">
+        <a href="{{ url_for('reports.index',
+            academic_year_id=academic_year.id,
+            term_id=selected_term.id,
+            class_section_id=selected_section.id,
+            report_type=report_type) }}"
+           class="toolbar-button">
+            <i class="bi bi-arrow-left"></i>
+            Back to Reports
+        </a>
+
+        <button type="button"
+                class="toolbar-button print-button"
+                onclick="window.print()">
+            <i class="bi bi-printer"></i>
+            Print Report
+        </button>
+    </div>
+
+    <div class="report-sheet">
+
+        <div class="school-header">
+            <img src="{{ url_for('static', filename='images/mawdood-academy-logo.jpg') }}"
+                 alt="Mawdood Academy Logo"
+                 class="school-logo">
+
+            <div>
+                <h1 class="school-name">Mawdood Academy</h1>
+                <p class="school-subtitle">
+                    Student Academic Performance Report
+                </p>
+            </div>
+        </div>
+
+        <div class="report-heading">
+            <h2>
+                {% if report_type == 'examination_only' %}
+                    Examination Report
+                {% elif report_type == 'assessment_examination' %}
+                    Assessment and Examination Report
+                {% else %}
+                    Three-Term Academic Summary
+                {% endif %}
+            </h2>
+
+            <p>
+                {{ academic_year.name }}
+                {% if report_type != 'three_term_summary' %}
+                    | {{ selected_term.name }}
+                {% else %}
+                    | Full Academic Year
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="student-information">
+
+            <div class="student-details">
+
+                <div class="detail-item">
+                    <span>Student Name</span>
+                    <strong>
+                        {{ student.first_name }}
+                        {% if student.middle_name %}
+                            {{ student.middle_name }}
+                        {% endif %}
+                        {{ student.last_name }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Admission Number</span>
+                    <strong>{{ student.student_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Class</span>
+                    <strong>
+                        {{ selected_section.school_class.name }}
+                        - {{ selected_section.name }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Gender</span>
+                    <strong>{{ student.gender }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Academic Year</span>
+                    <strong>{{ academic_year.name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Term</span>
+                    <strong>
+                        {{ 'All Three Terms' if report_type == 'three_term_summary' else selected_term.name }}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% if student.photo %}
+                <img src="{{ url_for('static', filename=student.photo.replace('static/', '', 1)) }}"
+                     alt="Student Photograph"
+                     class="student-photo">
+            {% else %}
+                <div class="photo-placeholder">
+                    <i class="bi bi-person"></i>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="performance-title">
+            Academic Performance
+        </div>
+
+        <table class="marks-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+
+                    {% if report_type == 'three_term_summary' %}
+                        <th>First Term</th>
+                        <th>Second Term</th>
+                        <th>Third Term</th>
+                        <th>Average</th>
+                    {% elif report_type == 'examination_only' %}
+                        <th>Examination</th>
+                        <th>Grade</th>
+                        <th>Remark</th>
+                    {% else %}
+                        <th>Assessment</th>
+                        <th>Examination</th>
+                        <th>Total</th>
+                        <th>Grade</th>
+                        <th>Remark</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for subject in report.subjects %}
+                    <tr>
+                        <td>{{ subject.subject }}</td>
+
+                        {% if report_type == 'three_term_summary' %}
+
+                            {% for mark in subject.term_marks %}
+                                <td>
+                                    {{ "%.2f"|format(mark) if mark is not none else '—' }}
+                                </td>
+                            {% endfor %}
+
+                            <td>
+                                {{ "%.2f"|format(subject.total) if subject.total is not none else '—' }}
+                            </td>
+
+                        {% elif report_type == 'examination_only' %}
+
+                            <td>
+                                {{ "%.2f"|format(subject.examination) if subject.examination is not none else '—' }}
+                            </td>
+                            <td>{{ subject.grade or '—' }}</td>
+                            <td>{{ subject.remark or '—' }}</td>
+
+                        {% else %}
+
+                            <td>
+                                {{ "%.2f"|format(subject.assessment) if subject.assessment is not none else '—' }}
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(subject.examination) if subject.examination is not none else '—' }}
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(subject.total) if subject.total is not none else '—' }}
+                            </td>
+                            <td>{{ subject.grade or '—' }}</td>
+                            <td>{{ subject.remark or '—' }}</td>
+
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <span>Total Marks</span>
+                <strong>
+                    {% if report.total_marks is not none %}
+                        {{ "%.2f"|format(report.total_marks) }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Class Position</span>
+                <strong>
+                    {% if report.position %}
+                        {{ report.position }}{% if report.position == 1 %}st{% elif report.position == 2 %}nd{% elif report.position == 3 %}rd{% else %}th{% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Result Status</span>
+                <strong style="font-size: 13px;">
+                    {{ 'Complete' if report.complete else 'Incomplete' }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="attendance-line">
+            <span>
+                <strong>Attendance:</strong>
+                {{ report.attendance_present }} days present
+            </span>
+
+            <span>
+                <strong>School Days:</strong>
+                {{ report.attendance_total }} days
+            </span>
+        </div>
+
+        {% if not report.complete %}
+            <div class="incomplete-notice">
+                Note: Some subject results are not yet available.
+                The total marks and class position will be finalized
+                when all required subjects have complete results.
+            </div>
+        {% endif %}
+
+        <h3 class="remarks-heading">Teacher's Assessment</h3>
+
+        <div class="handwritten-field">
+            <label>Conduct:</label>
+            <div class="writing-line"></div>
+        </div>
+
+        <div class="handwritten-field">
+            <label>Attitude:</label>
+            <div class="writing-line"></div>
+        </div>
+
+        <div class="handwritten-field">
+            <label>Interest:</label>
+            <div class="writing-line"></div>
+        </div>
+
+        <div class="handwritten-field">
+            <label>Class Teacher's Remark:</label>
+            <div class="writing-line"></div>
+            <div class="writing-line"></div>
+        </div>
+
+        <div class="signature-section">
+            <div class="signature-line">
+                Class Teacher's Signature
+            </div>
+
+            <div class="signature-line">
+                Headmaster's Signature
+            </div>
+        </div>
+
+        <div class="report-footer">
+            Mawdood Academy | Student Academic Report
+        </div>
+
+    </div>
+</div>
+{% endblock %}

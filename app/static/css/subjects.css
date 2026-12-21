@@ -1,0 +1,67 @@
+
+.subject-form-card {
+    max-width: 760px;
+}
+
+.subject-form-card .form-label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.subject-form-card .form-control,
+.subject-form-card .form-select {
+    min-height: 45px;
+    border-radius: 8px;
+    border-color: #dbe2ea;
+}
+
+.subject-form-card textarea.form-control {
+    min-height: 100px;
+}
+
+.subject-form-card .form-control:focus,
+.subject-form-card .form-select:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+.subject-search {
+    max-width: 280px;
+}
+
+.assignment-action {
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.assignment-action:hover {
+    border: 1px solid #0891b2 !important;
+    transform: translateY(-2px);
+}
+
+.table th {
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table td {
+    color: #334155;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 576px) {
+    .subject-form-card .card-body {
+        padding: 1.1rem !important;
+    }
+
+    .subject-search {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+}

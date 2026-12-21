@@ -1,0 +1,524 @@
+
+{% extends "base.html" %}
+
+{% block title %}Three-Term Summary | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Three-Term Examination Summary{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<style>
+    .summary-page {
+        max-width: 1250px;
+        margin: 0 auto;
+    }
+
+    .summary-intro {
+        margin-bottom: 22px;
+    }
+
+    .summary-intro h2 {
+        color: #111827;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .summary-intro p {
+        color: #64748b;
+        font-size: .88rem;
+        margin: 0;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+
+    .summary-card-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .summary-card-header h5 {
+        color: #111827;
+        font-size: .98rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .summary-card-body {
+        padding: 20px;
+    }
+
+    .form-label {
+        color: #374151;
+        font-size: .84rem;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .form-select {
+        min-height: 43px;
+        border-color: #d1d5db;
+        border-radius: 8px;
+        font-size: .88rem;
+    }
+
+    .form-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 .2rem rgba(8, 145, 178, .12);
+    }
+
+    .btn-summary {
+        background: #0891b2;
+        border: 1px solid #0891b2;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: .87rem;
+        font-weight: 600;
+    }
+
+    .btn-summary:hover {
+        background: #0e7490;
+        border-color: #0e7490;
+        color: #fff;
+    }
+
+    .summary-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: .77rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .summary-table td {
+        font-size: .83rem;
+        vertical-align: middle;
+    }
+
+    .average-value {
+        color: #0e7490;
+        font-weight: 700;
+    }
+
+    .position-value {
+        display: inline-block;
+        min-width: 34px;
+        padding: 5px 8px;
+        background: #ecfeff;
+        color: #0e7490;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .incomplete-label {
+        display: inline-block;
+        padding: 5px 8px;
+        background: #fff7ed;
+        color: #c2410c;
+        border-radius: 6px;
+        font-size: .73rem;
+        font-weight: 600;
+    }
+
+    .complete-label {
+        display: inline-block;
+        padding: 5px 8px;
+        background: #ecfdf5;
+        color: #047857;
+        border-radius: 6px;
+        font-size: .73rem;
+        font-weight: 600;
+    }
+
+    .student-details {
+        padding: 16px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 18px;
+    }
+
+    .student-details h6 {
+        color: #111827;
+        font-size: .9rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .student-subject-table th {
+        font-size: .75rem;
+        background: #f1f5f9;
+        white-space: nowrap;
+    }
+
+    .student-subject-table td {
+        font-size: .8rem;
+        vertical-align: middle;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: #64748b;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 2rem;
+        color: #94a3b8;
+        margin-bottom: 10px;
+    }
+
+    .summary-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    @media (max-width: 767px) {
+        .summary-intro h2 {
+            font-size: 1.15rem;
+        }
+
+        .summary-card-body,
+        .summary-card-header {
+            padding: 15px;
+        }
+
+        .btn-summary {
+            width: 100%;
+        }
+
+        .summary-actions {
+            flex-direction: column;
+        }
+    }
+
+    @media print {
+        .sidebar,
+        .navbar,
+        .summary-intro,
+        .filter-card,
+        .summary-actions,
+        .no-print {
+            display: none !important;
+        }
+
+        .summary-page {
+            max-width: 100%;
+        }
+
+        .summary-card {
+            border: none;
+        }
+
+        .summary-card-body {
+            padding: 0;
+        }
+
+        body {
+            background: #fff !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="summary-page">
+
+    <div class="summary-intro">
+        <h2>Three-Term Examination Summary</h2>
+        <p>
+            Review students' overall examination performance across the
+            three terms of an academic year.
+        </p>
+    </div>
+
+    <div class="summary-card filter-card">
+        <div class="summary-card-header">
+            <h5>Select Academic Details</h5>
+        </div>
+
+        <div class="summary-card-body">
+            <form method="GET"
+                  action="{{ url_for('results.three_term_summary') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Academic Year</label>
+                        <select name="academic_year_id"
+                                class="form-select"
+                                required>
+                            <option value="">Select academic year</option>
+                            {% for year in academic_years %}
+                                <option value="{{ year.id }}"
+                                    {% if selected_year and selected_year.id == year.id %}selected{% endif %}>
+                                    {{ year.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Class Section</label>
+                        <select name="class_section_id"
+                                class="form-select"
+                                required>
+                            <option value="">Select class section</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}"
+                                    {% if selected_section and selected_section.id == section.id %}selected{% endif %}>
+                                    {{ section.school_class.name }}
+                                    {{ section.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-summary">
+                            <i class="bi bi-bar-chart-line me-1"></i>
+                            Generate Summary
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_year and selected_section and summary_ready %}
+
+        <div class="summary-card">
+            <div class="summary-card-header d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <h5>
+                        {{ selected_section.school_class.name }}
+                        {{ selected_section.name }}
+                    </h5>
+                    <p class="text-muted small mb-0 mt-1">
+                        Academic Year: {{ selected_year.name }}
+                    </p>
+                </div>
+
+                <span class="badge text-bg-info align-self-start">
+                    Three-Term Report
+                </span>
+            </div>
+
+            <div class="summary-card-body">
+
+                <div class="mb-3">
+                    <strong class="small">Terms included:</strong>
+                    <span class="text-muted small">
+                        {% for term in terms %}
+                            {{ term.name }}{% if not loop.last %} · {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+
+                <div class="alert alert-info small">
+                    Each subject average is calculated from the three
+                    examination-only marks. Overall averages and positions
+                    are shown only when all subjects have complete marks.
+                </div>
+
+                {% if summary_rows %}
+
+                    <div class="summary-actions no-print">
+                        <button type="button"
+                                class="btn btn-summary"
+                                onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i>
+                            Print Summary
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover summary-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student Name</th>
+                                    <th>Admission No.</th>
+                                    <th>Overall Average</th>
+                                    <th>Grade</th>
+                                    <th>Position</th>
+                                    <th>Completion</th>
+                                    <th class="no-print">Details</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for row in summary_rows %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+
+                                        <td>
+                                            {{ row.student.first_name }}
+                                            {% if row.student.middle_name %}
+                                                {{ row.student.middle_name }}
+                                            {% endif %}
+                                            {{ row.student.last_name }}
+                                        </td>
+
+                                        <td>{{ row.student.student_id }}</td>
+
+                                        <td class="average-value">
+                                            {% if row.overall_average is not none %}
+                                                {{ "%.2f"|format(row.overall_average) }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ row.overall_grade or '—' }}
+                                        </td>
+
+                                        <td>
+                                            {% if row.position %}
+                                                <span class="position-value">
+                                                    {{ row.position }}
+                                                </span>
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if row.complete %}
+                                                <span class="complete-label">
+                                                    Complete
+                                                </span>
+                                            {% else %}
+                                                <span class="incomplete-label">
+                                                    Incomplete
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="no-print">
+                                            <button class="btn btn-sm btn-outline-info"
+                                                    type="button"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#student-{{ row.student.id }}">
+                                                View
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="collapse no-print"
+                                        id="student-{{ row.student.id }}">
+                                        <td colspan="8">
+                                            <div class="student-details">
+                                                <h6>
+                                                    Subject Breakdown:
+                                                    {{ row.student.first_name }}
+                                                    {{ row.student.last_name }}
+                                                </h6>
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered student-subject-table mb-0">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Subject</th>
+                                                                {% for term in terms %}
+                                                                    <th>{{ term.name }}</th>
+                                                                {% endfor %}
+                                                                <th>Average</th>
+                                                                <th>Grade</th>
+                                                            </tr>
+                                                        </thead>
+
+                                                        <tbody>
+                                                            {% for item in row.subjects %}
+                                                                <tr>
+                                                                    <td>{{ item.subject }}</td>
+
+                                                                    {% for mark in item.term_marks %}
+                                                                        <td>
+                                                                            {% if mark is not none %}
+                                                                                {{ "%.2f"|format(mark) }}
+                                                                            {% else %}
+                                                                                —
+                                                                            {% endif %}
+                                                                        </td>
+                                                                    {% endfor %}
+
+                                                                    <td class="average-value">
+                                                                        {% if item.average is not none %}
+                                                                            {{ "%.2f"|format(item.average) }}
+                                                                        {% else %}
+                                                                            —
+                                                                        {% endif %}
+                                                                    </td>
+
+                                                                    <td>{{ item.grade or '—' }}</td>
+                                                                </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <strong>No students found</strong>
+                        <p class="small mb-0">
+                            There are no active students enrolled in this
+                            class section for the selected academic year.
+                        </p>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    {% elif selected_year and selected_section and terms|length != 3 %}
+
+        <div class="summary-card">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <strong>Three terms are required</strong>
+                <p class="small mb-0">
+                    The selected academic year must contain exactly three
+                    terms before its summary can be generated.
+                </p>
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="summary-card">
+            <div class="empty-state">
+                <i class="bi bi-clipboard-data"></i>
+                <strong>Summary not generated yet</strong>
+                <p class="small mb-0">
+                    Select an academic year and class section to generate
+                    the three-term examination summary.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

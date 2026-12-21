@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block title %}Class Subjects | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<h2 class="mb-1">{{ school_class.name }} Subjects</h2>
+<p class="text-muted mb-0">Manage the subjects taught in this class.</p>
+{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="fw-semibold mb-3">Assign a Subject</h5>
+
+        {% if available_subjects %}
+        <form method="POST"
+              action="{{ url_for('subjects.add_class_subject', class_id=school_class.id) }}"
+              class="row g-3 align-items-end">
+            {{ form.hidden_tag() }}
+
+            <div class="col-12 col-md-8">
+                <label class="form-label">Select Subject</label>
+                <select name="subject_id" class="form-select" required>
+                    <option value="">Choose a subject</option>
+                    {% for subject in available_subjects %}
+                    <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg me-1"></i> Assign Subject
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">
+            All active subjects have already been assigned to this class,
+            or no active subjects are available.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0">Assigned Subjects</h5>
+            <span class="badge bg-primary-subtle text-primary">
+                {{ assigned_subjects|length }} subjects
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Code</th>
+                        <th>Teacher Assignments</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in assigned_subjects %}
+                    <tr>
+                        <td class="fw-semibold">{{ item.subject.name }}</td>
+                        <td>{{ item.subject.code }}</td>
+                        <td>{{ item.teacher_assignments|length }}</td>
+                        <td class="text-end">
+                            <form method="POST"
+                                  action="{{ url_for('subjects.remove_class_subject', class_subject_id=item.id) }}"
+                                  onsubmit="return confirm('Remove this subject from the class?')">
+                                {{ form.hidden_tag() }}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">
+                                    <i class="bi bi-trash me-1"></i> Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            No subjects assigned to this class yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<a href="{{ url_for('subjects.index') }}" class="btn btn-light border mt-3">
+    <i class="bi bi-arrow-left me-1"></i> Back to Subjects
+</a>
+{% endblock %}

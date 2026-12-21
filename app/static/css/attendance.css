@@ -1,0 +1,474 @@
+
+.attendance-intro {
+    background: linear-gradient(120deg, #ecfeff, #f0f9ff);
+    border: 1px solid #cffafe;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.attendance-intro-icon {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0891b2;
+    color: white;
+    border-radius: 14px;
+    font-size: 24px;
+}
+
+.attendance-intro h4 {
+    color: #164e63;
+    font-weight: 700;
+}
+
+.attendance-intro p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.attendance-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+    overflow: hidden;
+}
+
+.attendance-card .card-header {
+    background: white;
+    border-bottom: 1px solid #edf0f4;
+    padding: 19px 22px;
+}
+
+.attendance-card .card-header h5 {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.attendance-card .card-body {
+    padding: 22px;
+}
+
+.attendance-card .form-label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.attendance-card .form-select,
+.attendance-card .form-control {
+    min-height: 43px;
+    border-color: #dbe2ea;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.attendance-card .form-select:focus,
+.attendance-card .form-control:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+.attendance-card .btn-primary {
+    background: #0891b2;
+    border-color: #0891b2;
+    border-radius: 8px;
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.attendance-card .btn-primary:hover {
+    background: #0e7490;
+    border-color: #0e7490;
+}
+
+.attendance-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.attendance-overview > div {
+    border-right: 1px solid #edf0f4;
+    padding: 0 12px;
+}
+
+.attendance-overview > div:first-child {
+    padding-left: 0;
+}
+
+.attendance-overview > div:last-child {
+    border-right: 0;
+}
+
+.overview-label {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.attendance-overview h5 {
+    color: #0e7490;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.attendance-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.attendance-count {
+    background: #ecfeff;
+    color: #0e7490;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.attendance-table {
+    min-width: 650px;
+    margin-bottom: 0;
+}
+
+.attendance-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 13px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.attendance-table thead th small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.attendance-table tbody td {
+    padding: 12px 10px;
+    border-color: #edf0f4;
+    font-size: 13px;
+}
+
+.attendance-table .student-column {
+    min-width: 190px;
+}
+
+.student-name {
+    color: #334155;
+    font-weight: 600;
+}
+
+.attendance-choice {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.attendance-option {
+    width: 33px;
+    height: 33px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.attendance-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.present-option {
+    color: #15803d;
+}
+
+.present-option.selected,
+.present-option:has(input:checked) {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.absent-option {
+    color: #dc2626;
+}
+
+.absent-option.selected,
+.absent-option:has(input:checked) {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.attendance-option:focus-within {
+    outline: 2px solid #0891b2;
+    outline-offset: 2px;
+}
+
+.attendance-legend {
+    display: flex;
+    gap: 20px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.attendance-legend strong {
+    display: inline-flex;
+    width: 23px;
+    height: 23px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    margin-right: 5px;
+}
+
+.legend-present {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.legend-absent {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.attendance-save-area {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.attendance-save-area .btn {
+    background: #0891b2;
+    border-color: #0891b2;
+    border-radius: 8px;
+    min-height: 43px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.attendance-save-area .btn:hover {
+    background: #0e7490;
+}
+
+.attendance-empty {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.attendance-empty > i {
+    font-size: 36px;
+    color: #0891b2;
+    margin-bottom: 12px;
+}
+
+.attendance-empty h5 {
+    color: #334155;
+    font-weight: 700;
+}
+
+.attendance-empty p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.working-days-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.working-day-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 12px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.working-day-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.working-day-option.selected,
+.working-day-option:has(input:checked) {
+    background: #ecfeff;
+    border-color: #67e8f9;
+}
+
+.working-day-check {
+    display: flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: transparent;
+    background: white;
+}
+
+.working-day-option:has(input:checked) .working-day-check {
+    background: #0891b2;
+    border-color: #0891b2;
+    color: white;
+}
+
+.working-day-name {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.working-day-option:focus-within {
+    outline: 2px solid #0891b2;
+    outline-offset: 2px;
+}
+
+.working-days-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.summary-number {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ecfeff;
+    color: #0e7490;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.working-days-summary h6 {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.selected-days-list {
+    display: grid;
+    gap: 12px;
+}
+
+.selected-day {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.selected-day i {
+    color: #0891b2;
+}
+
+.attendance-settings-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f0f9ff;
+    border-radius: 9px;
+    padding: 13px;
+    color: #075985;
+}
+
+.attendance-settings-note i {
+    font-size: 17px;
+}
+
+.attendance-settings-note p {
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+@media (max-width: 767.98px) {
+    .attendance-intro {
+        padding: 16px;
+    }
+
+    .attendance-intro-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        font-size: 21px;
+    }
+
+    .attendance-intro h4 {
+        font-size: 17px;
+    }
+
+    .attendance-intro p {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .attendance-card .card-header,
+    .attendance-card .card-body {
+        padding: 16px;
+    }
+
+    .attendance-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .attendance-overview > div {
+        border-right: 0;
+        padding: 0;
+    }
+
+    .attendance-table-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .attendance-save-area .btn {
+        width: 100%;
+    }
+
+    .working-days-grid {
+        grid-template-columns: 1fr;
+    }
+}

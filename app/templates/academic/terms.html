@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Terms | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">Manage Terms</h4>
+        <p class="text-muted mb-0">{{ academic_year.name }}</p>
+    </div>
+    <a href="{{ url_for('academic.index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Academic Years
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <h5 class="fw-bold mb-1">{{ academic_year.name }}</h5>
+        <p class="text-muted mb-0">
+            {{ academic_year.start_date.strftime('%d %B %Y') }}
+            –
+            {{ academic_year.end_date.strftime('%d %B %Y') }}
+        </p>
+        <div class="mt-2">
+            {% if academic_year.is_active %}
+                <span class="badge bg-success">Active Academic Year</span>
+            {% else %}
+                <span class="badge bg-secondary">Inactive Academic Year</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <h5 class="fw-bold mb-3">Terms</h5>
+
+        {% if terms %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Term</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for term in terms %}
+                    <tr>
+                        <td class="fw-semibold">{{ term.name }}</td>
+                        <td>{{ term.start_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ term.end_date.strftime('%d %b %Y') }}</td>
+                        <td>
+                            {% if term.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
+                                <a href="{{ url_for('academic.edit_term', term_id=term.id) }}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                {% if term.is_active %}
+                                <form method="POST"
+                                      action="{{ url_for('academic.close_term', term_id=term.id) }}"
+                                      onsubmit="return confirm('Close this term?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Close
+                                    </button>
+                                </form>
+                                {% elif academic_year.is_active %}
+                                <form method="POST"
+                                      action="{{ url_for('academic.activate_term', term_id=term.id) }}"
+                                      onsubmit="return confirm('Activate {{ term.name }}? The currently active term will be deactivated.');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Activate
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No terms have been created for this academic year.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if available_terms %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-3 p-md-4">
+        <h5 class="fw-bold mb-3">Add a Term</h5>
+
+        <form method="POST"
+              action="{{ url_for('academic.create_term', year_id=academic_year.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Term Name</label>
+                <select name="name" class="form-select" required>
+                    <option value="">Select a term</option>
+                    {% for name in available_terms %}
+                    <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">End Date</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4">
+                <i class="bi bi-plus-lg me-1"></i> Add Term
+            </button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>
+    All three terms have been created for this academic year.
+</div>
+{% endif %}
+
+{% endblock %}

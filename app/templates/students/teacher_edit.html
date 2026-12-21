@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Student | Mawdood Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('students.teacher_detail', student_id=student.id) }}"
+           class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to Student Details
+        </a>
+
+        <h3 class="fw-bold mt-3 mb-1">Edit Student Information</h3>
+        <p class="text-muted mb-0">
+            Update the personal information for {{ student.first_name }} {{ student.last_name }}.
+        </p>
+    </div>
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {{ form.hidden_tag() }}
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">Student Information</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Admission Number</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ student.student_id }}"
+                               readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">First Name <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="first_name"
+                               class="form-control"
+                               value="{{ student.first_name }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Middle Name</label>
+                        <input type="text"
+                               name="middle_name"
+                               class="form-control"
+                               value="{{ student.middle_name or '' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="last_name"
+                               class="form-control"
+                               value="{{ student.last_name }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Gender <span class="text-danger">*</span></label>
+                        <select name="gender" class="form-select" required>
+                            <option value="Male" {% if student.gender == "Male" %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if student.gender == "Female" %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date"
+                               name="date_of_birth"
+                               class="form-control"
+                               value="{{ student.date_of_birth.isoformat() if student.date_of_birth else '' }}"
+                               max="{{ today }}">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Residential Address</label>
+                        <textarea name="address"
+                                  class="form-control"
+                                  rows="2">{{ student.address or '' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Medical Information</label>
+                        <textarea name="medical_information"
+                                  class="form-control"
+                                  rows="2">{{ student.medical_information or '' }}</textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Current Photograph</label>
+                        <div class="d-flex align-items-center gap-3">
+                            {% if student.photo %}
+                                <img src="{{ url_for('static', filename=student.photo) }}"
+                                     alt="Current student photograph"
+                                     class="rounded-circle"
+                                     width="65"
+                                     height="65"
+                                     style="object-fit:cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                     style="width:65px;height:65px;">
+                                    <i class="bi bi-person fs-3 text-secondary"></i>
+                                </div>
+                            {% endif %}
+                            <span class="text-muted small">
+                                Upload a new photograph to replace the current one.
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">New Photograph</label>
+                        <input type="file"
+                               name="photo"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,.webp">
+                        <small class="text-muted">JPG, JPEG, PNG or WEBP. Maximum 5 MB.</small>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <a href="{{ url_for('students.teacher_detail', student_id=student.id) }}"
+               class="btn btn-light border">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle me-2"></i>Save Changes
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Flask instance data
+instance/
+
+# Database files and backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+
+# Uploaded student files and photographs
+uploads/
+app/static/uploads/
+
+# Testing and type checking
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE settings
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Database certificates
+certs/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Deployment files
+.vercel/

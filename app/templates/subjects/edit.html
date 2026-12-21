@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Subject | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<h2 class="mb-1">Edit Subject</h2>
+<p class="text-muted mb-0">Update subject information.</p>
+{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm subject-form-card">
+    <div class="card-body p-4">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <label class="form-label">Subject Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control"
+                       value="{{ subject.name }}" maxlength="100" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Subject Code <span class="text-danger">*</span></label>
+                <input type="text" name="code" class="form-control"
+                       value="{{ subject.code }}" maxlength="20" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3"
+                          maxlength="255">{{ subject.description or '' }}</textarea>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Update Subject
+                </button>
+                <a href="{{ url_for('subjects.index') }}" class="btn btn-light border">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

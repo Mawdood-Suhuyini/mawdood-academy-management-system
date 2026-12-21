@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attendance Settings{% endblock %}
+
+{% block page_heading %}
+Attendance Settings
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="attendance-intro mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="attendance-intro-icon">
+                <i class="bi bi-calendar-week"></i>
+            </div>
+
+            <div>
+                <h4 class="mb-1">Working Days Configuration</h4>
+                <p class="mb-0">
+                    Configure the days on which student attendance
+                    should be recorded.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card attendance-card">
+                <div class="card-header">
+                    <h5 class="mb-1">School Working Days</h5>
+                    <p class="text-muted small mb-0">
+                        Select the days students normally attend school.
+                    </p>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="working-days-grid">
+
+                            {% for day_number, day_name in weekday_names.items() %}
+
+                            <label class="working-day-option
+                                {% if day_number in setting.working_days %}selected{% endif %}">
+
+                                <input
+                                    type="checkbox"
+                                    name="working_days"
+                                    value="{{ day_number }}"
+                                    {% if day_number in setting.working_days %}checked{% endif %}
+                                >
+
+                                <span class="working-day-check">
+                                    <i class="bi bi-check"></i>
+                                </span>
+
+                                <span class="working-day-name">
+                                    {{ day_name }}
+                                </span>
+
+                            </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="promotion-notice mt-4">
+                            <i class="bi bi-info-circle"></i>
+                            <span>
+                                The default configuration is Monday to Friday.
+                                Only selected days will appear when teachers
+                                record weekly student attendance.
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button
+                                type="submit"
+                                class="btn btn-primary px-4"
+                            >
+                                <i class="bi bi-save me-2"></i>
+                                Save Working Days
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card attendance-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Current Configuration</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="working-days-summary">
+                        <div class="summary-number">
+                            {{ setting.working_days|length }}
+                        </div>
+
+                        <div>
+                            <h6>Working Days</h6>
+                            <p class="text-muted small mb-0">
+                                Configured per school week
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="small fw-bold mb-3">
+                        Selected Days
+                    </h6>
+
+                    <div class="selected-days-list">
+                        {% for day_number, day_name in weekday_names.items() %}
+
+                            {% if day_number in setting.working_days %}
+                            <div class="selected-day">
+                                <i class="bi bi-check-circle-fill"></i>
+                                {{ day_name }}
+                            </div>
+                            {% endif %}
+
+                        {% endfor %}
+                    </div>
+
+                    <div class="attendance-settings-note mt-4">
+                        <i class="bi bi-shield-check"></i>
+                        <p>
+                            Only administrators can change these settings.
+                            Previously recorded attendance will not be deleted
+                            when the working days are changed.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block title %}Assign Subject Teacher | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<h2 class="mb-1">Assign Subject Teacher</h2>
+<p class="text-muted mb-0">Assign a teacher to teach a subject in a specific section.</p>
+{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm subject-form-card">
+    <div class="card-body p-4">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <label class="form-label">Teacher</label>
+                <select name="teacher_id" class="form-select" required>
+                    <option value="">Select teacher</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">
+                        {{ teacher.full_name }} ({{ teacher.employee_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if not teachers %}
+                <div class="form-text text-danger">No active teachers available.</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Class Subject</label>
+                <select name="class_subject_id" class="form-select" required>
+                    <option value="">Select class and subject</option>
+                    {% for item in class_subjects %}
+                    <option value="{{ item.id }}">
+                        {{ item.school_class.name }} — {{ item.subject.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Class Section</label>
+                <select name="class_section_id" class="form-select" required>
+                    <option value="">Select class section</option>
+                    {% for section in sections %}
+                    <option value="{{ section.id }}">
+                        {{ section.school_class.name }}{{ section.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Academic Year</label>
+                <select name="academic_year_id" class="form-select" required>
+                    <option value="">Select academic year</option>
+                    {% for year in academic_years %}
+                    <option value="{{ year.id }}"
+                        {% if active_year and active_year.id == year.id %}selected{% endif %}>
+                        {{ year.name }}{% if year.is_active %} (Active){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary"
+                        {% if not teachers or not class_subjects or not sections or not academic_years %}disabled{% endif %}>
+                    <i class="bi bi-check-lg me-1"></i> Save Assignment
+                </button>
+                <a href="{{ url_for('subjects.assignments') }}" class="btn btn-light border">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

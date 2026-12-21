@@ -1,0 +1,685 @@
+
+{% extends "base.html" %}
+
+{% block title %}BECE {{ batch.batch_year }} | Mawdood Academy{% endblock %}
+
+{% block page_heading %}BECE Batch Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .bece-view {
+        color: #111827;
+    }
+
+    .bece-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: .85rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+    .bece-back:hover { color: #0891b2; }
+
+    .bece-view-hero {
+        background: linear-gradient(120deg, #0e7490, #0891b2);
+        color: #fff;
+        padding: 25px;
+        border-radius: 17px;
+        margin-bottom: 22px;
+    }
+
+    .bece-view-hero h2 {
+        font-size: 1.45rem;
+        font-weight: 750;
+        margin: 0 0 7px;
+    }
+
+    .bece-view-hero p {
+        font-size: .86rem;
+        color: #cffafe;
+        margin: 0;
+    }
+
+    .bece-hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .bece-btn-white,
+    .bece-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 14px;
+        border-radius: 9px;
+        font-size: .82rem;
+        font-weight: 700;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .bece-btn-white {
+        border: 0;
+        background: #fff;
+        color: #0e7490;
+    }
+
+    .bece-btn-white:hover {
+        background: #ecfeff;
+        color: #155e75;
+    }
+
+    .bece-btn-outline {
+        border: 1px solid rgba(255,255,255,.5);
+        background: rgba(255,255,255,.1);
+        color: #fff;
+    }
+
+    .bece-btn-outline:hover {
+        background: rgba(255,255,255,.2);
+        color: #fff;
+    }
+
+    .bece-stat {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 17px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .bece-stat-icon {
+        width: 43px;
+        height: 43px;
+        min-width: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+    }
+
+    .bece-stat-icon.cyan { color: #0891b2; background: #ecfeff; }
+    .bece-stat-icon.green { color: #059669; background: #ecfdf5; }
+    .bece-stat-icon.blue { color: #2563eb; background: #eff6ff; }
+
+    .bece-stat-label {
+        font-size: .76rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .bece-stat-value {
+        font-size: 1.2rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .bece-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .bece-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bece-panel-header h5 {
+        font-size: .98rem;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .bece-panel-header p {
+        color: #64748b;
+        font-size: .79rem;
+        margin: 0;
+    }
+
+    .bece-panel-body { padding: 19px; }
+
+    .bece-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: .73rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .bece-status.active { background: #ecfdf5; color: #047857; }
+    .bece-status.archived { background: #f1f5f9; color: #64748b; }
+
+    .bece-detail-label {
+        color: #64748b;
+        font-size: .75rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .bece-detail-value {
+        font-size: .9rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .bece-table {
+        min-width: 720px;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .bece-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        padding: 12px 14px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bece-table tbody td {
+        padding: 13px 14px;
+        font-size: .84rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .bece-table tbody tr:last-child td { border-bottom: 0; }
+
+    .bece-student-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        background: #ecfeff;
+        color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 750;
+        font-size: .8rem;
+        flex-shrink: 0;
+    }
+
+    .bece-student-name {
+        font-weight: 700;
+        font-size: .84rem;
+    }
+
+    .bece-student-id {
+        color: #94a3b8;
+        font-size: .74rem;
+        margin-top: 3px;
+    }
+
+    .bece-grade-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border: 1px solid #a5f3fc;
+        border-radius: 8px;
+        background: #ecfeff;
+        color: #0e7490;
+        font-size: .77rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .bece-grade-btn:hover {
+        background: #cffafe;
+        color: #155e75;
+        border-color: #67e8f9;
+    }
+
+    .bece-grade-btn.disabled {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+
+    .bece-empty {
+        text-align: center;
+        padding: 40px 15px;
+    }
+
+    .bece-empty-icon {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 13px;
+        border-radius: 17px;
+        background: #ecfeff;
+        color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .bece-empty h6 {
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .bece-empty p {
+        font-size: .82rem;
+        color: #64748b;
+        margin-bottom: 16px;
+    }
+
+    .bece-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 13px;
+        background: #0891b2;
+        color: white;
+        border: 0;
+        border-radius: 9px;
+        font-size: .81rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .bece-add-btn:hover {
+        background: #0e7490;
+        color: white;
+    }
+
+    .bece-mobile-candidate { display: none; }
+
+    .bece-mobile-candidate-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 11px;
+        padding: 13px;
+        margin-bottom: 10px;
+    }
+
+    .bece-mobile-candidate-card:last-child { margin-bottom: 0; }
+
+    .bece-mobile-candidate-card .bece-student-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bece-mobile-candidate-card .bece-student-name { font-size: .86rem; }
+
+    @media (max-width: 767.98px) {
+        .bece-view-hero {
+            padding: 21px 18px;
+            border-radius: 14px;
+        }
+
+        .bece-view-hero h2 { font-size: 1.25rem; }
+
+        .bece-hero-actions {
+            justify-content: flex-start;
+            margin-top: 19px;
+        }
+
+        .bece-hero-actions a,
+        .bece-hero-actions button { flex: 1; }
+
+        .bece-stat { padding: 14px; gap: 10px; }
+
+        .bece-stat-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            font-size: 1rem;
+        }
+
+        .bece-stat-value { font-size: 1.05rem; }
+        .bece-panel-header { padding: 16px; }
+        .bece-panel-body { padding: 15px; }
+        .bece-desktop-candidates { display: none; }
+        .bece-mobile-candidate { display: block; }
+    }
+
+    @media (max-width: 400px) {
+        .bece-hero-actions { flex-direction: column; }
+
+        .bece-hero-actions a,
+        .bece-hero-actions button { width: 100%; }
+
+        .bece-panel-header { align-items: flex-start; }
+    }
+</style>
+
+<div class="container-fluid px-0 bece-view">
+
+    <a href="{{ url_for('bece.dashboard') }}" class="bece-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to BECE Management
+    </a>
+
+    <div class="bece-view-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="small text-uppercase fw-semibold mb-2"
+                     style="letter-spacing: .08em; color: #cffafe;">
+                    Examination Batch
+                </div>
+
+                <h2>BECE {{ batch.batch_year }}</h2>
+
+                <p>Manage candidates and examination records for this batch.</p>
+
+                <div class="mt-3">
+                    {% if batch.is_archived %}
+                        <span class="bece-status archived">
+                            <i class="bi bi-archive"></i>
+                            Archived Batch
+                        </span>
+                    {% else %}
+                        <span class="bece-status active">
+                            <i class="bi bi-check-circle"></i>
+                            Active Batch
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="bece-hero-actions">
+                    {% if not batch.is_archived %}
+                        <a href="{{ url_for('bece.manage_students', batch_id=batch.id) }}"
+                           class="bece-btn-white">
+                            <i class="bi bi-person-plus"></i>
+                            Add Students
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('bece.archive_batch', batch_id=batch.id) }}"
+                              onsubmit="return confirm('Are you sure you want to archive this BECE batch?');">
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
+                            <button type="submit" class="bece-btn-outline">
+                                <i class="bi bi-archive"></i>
+                                Archive Batch
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4">
+            <div class="bece-stat">
+                <div class="bece-stat-icon cyan">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="bece-stat-label">Candidates</div>
+                    <p class="bece-stat-value">{{ candidates|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="bece-stat">
+                <div class="bece-stat-icon green">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="bece-stat-label">BECE Year</div>
+                    <p class="bece-stat-value">{{ batch.batch_year }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="bece-stat">
+                <div class="bece-stat-icon blue">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <div>
+                    <div class="bece-stat-label">Academic Year</div>
+                    <p class="bece-stat-value">{{ batch.academic_year.name }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bece-panel mb-4">
+        <div class="bece-panel-header">
+            <div>
+                <h5>Batch Information</h5>
+                <p>Details associated with this examination batch.</p>
+            </div>
+        </div>
+
+        <div class="bece-panel-body">
+            <div class="row g-4">
+                <div class="col-6 col-md-4">
+                    <div class="bece-detail-label">BECE Examination Year</div>
+                    <div class="bece-detail-value">{{ batch.batch_year }}</div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="bece-detail-label">Academic Year</div>
+                    <div class="bece-detail-value">{{ batch.academic_year.name }}</div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="bece-detail-label">Batch Status</div>
+                    <div class="bece-detail-value">
+                        {% if batch.is_archived %}Archived{% else %}Active{% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="bece-detail-label">Description</div>
+                    <div class="bece-detail-value fw-normal">
+                        {{ batch.description or 'No description provided.' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bece-panel">
+        <div class="bece-panel-header">
+            <div>
+                <h5>Registered Candidates</h5>
+                <p>Students registered for BECE {{ batch.batch_year }}.</p>
+            </div>
+
+            {% if not batch.is_archived %}
+                <a href="{{ url_for('bece.manage_students', batch_id=batch.id) }}"
+                   class="bece-add-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Students
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="bece-panel-body">
+            {% if candidates %}
+
+                <div class="table-responsive bece-desktop-candidates">
+                    <table class="table bece-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Student ID</th>
+                                <th>Aggregate</th>
+                                <th>Results</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for candidate in candidates %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bece-student-avatar">
+                                                {{ candidate.student.first_name[:1]|upper }}{{ candidate.student.last_name[:1]|upper }}
+                                            </div>
+
+                                            <div class="bece-student-name">
+                                                {{ candidate.student.first_name }}
+                                                {{ candidate.student.last_name }}
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>{{ candidate.student.student_id }}</td>
+
+                                    <td>
+                                        {% if candidate.aggregate is not none %}
+                                            <strong>{{ candidate.aggregate }}</strong>
+                                        {% else %}
+                                            <span class="text-muted">Not calculated</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <span class="text-muted small">
+                                            {{ candidate.results|length }} subject(s)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if not batch.is_archived %}
+                                            <a href="{{ url_for('bece.enter_results', batch_id=batch.id, candidate_id=candidate.id) }}"
+                                               class="bece-grade-btn">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Enter / Update Grades
+                                            </a>
+                                        {% else %}
+                                            <span class="bece-grade-btn disabled">
+                                                <i class="bi bi-lock"></i>
+                                                Archived
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bece-mobile-candidate">
+                    {% for candidate in candidates %}
+                        <div class="bece-mobile-candidate-card">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="bece-student-info">
+                                    <div class="bece-student-avatar">
+                                        {{ candidate.student.first_name[:1]|upper }}{{ candidate.student.last_name[:1]|upper }}
+                                    </div>
+
+                                    <div>
+                                        <div class="bece-student-name">
+                                            {{ candidate.student.first_name }}
+                                            {{ candidate.student.last_name }}
+                                        </div>
+
+                                        <div class="bece-student-id">
+                                            {{ candidate.student.student_id }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span class="badge text-bg-light border">
+                                    #{{ loop.index }}
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-3 pt-2 border-top small">
+                                <span class="text-muted">Aggregate</span>
+                                <strong>
+                                    {% if candidate.aggregate is not none %}
+                                        {{ candidate.aggregate }}
+                                    {% else %}
+                                        Not calculated
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-2 small">
+                                <span class="text-muted">Subjects entered</span>
+                                <strong>{{ candidate.results|length }}</strong>
+                            </div>
+
+                            {% if not batch.is_archived %}
+                                <a href="{{ url_for('bece.enter_results', batch_id=batch.id, candidate_id=candidate.id) }}"
+                                   class="bece-grade-btn w-100 mt-3">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Enter / Update Grades
+                                </a>
+                            {% else %}
+                                <span class="bece-grade-btn disabled w-100 mt-3">
+                                    <i class="bi bi-lock"></i>
+                                    Archived Batch
+                                </span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <div class="bece-empty">
+                    <div class="bece-empty-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <h6>No candidates registered yet</h6>
+
+                    <p>
+                        Add eligible JHS 3 students from the linked academic
+                        year to this BECE batch.
+                    </p>
+
+                    {% if not batch.is_archived %}
+                        <a href="{{ url_for('bece.manage_students', batch_id=batch.id) }}"
+                           class="bece-add-btn">
+                            <i class="bi bi-person-plus"></i>
+                            Select Candidates
+                        </a>
+                    {% else %}
+                        <span class="text-muted small">
+                            This batch is archived and cannot be modified.
+                        </span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

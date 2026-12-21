@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Details | Mawdood Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('students.teacher_index') }}"
+           class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to My Students
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-center gap-4">
+
+                {% if student.photo %}
+                    <img src="{{ url_for('static', filename=student.photo) }}"
+                         alt="Student photograph"
+                         class="rounded-circle"
+                         width="105"
+                         height="105"
+                         style="object-fit:cover;">
+                {% else %}
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                         style="width:105px;height:105px;">
+                        <i class="bi bi-person display-4 text-secondary"></i>
+                    </div>
+                {% endif %}
+
+                <div class="flex-grow-1">
+                    <h3 class="fw-bold mb-1">
+                        {{ student.first_name }}
+                        {% if student.middle_name %}{{ student.middle_name }} {% endif %}
+                        {{ student.last_name }}
+                    </h3>
+
+                    <p class="text-muted mb-2">
+                        {{ student.student_id }}
+                    </p>
+
+                    {% if student.status == "active" %}
+                        <span class="badge bg-success-subtle text-success">Active Student</span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary">Inactive Student</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <a href="{{ url_for('students.teacher_edit', student_id=student.id) }}"
+                       class="btn btn-primary">
+                        <i class="bi bi-pencil me-2"></i>Edit Student
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Student Information</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <small class="text-muted">First Name</small>
+                            <div class="fw-semibold">{{ student.first_name }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted">Middle Name</small>
+                            <div class="fw-semibold">{{ student.middle_name or "—" }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted">Last Name</small>
+                            <div class="fw-semibold">{{ student.last_name }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted">Gender</small>
+                            <div class="fw-semibold">{{ student.gender }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted">Date of Birth</small>
+                            <div class="fw-semibold">
+                                {{ student.date_of_birth.strftime("%d %b %Y") if student.date_of_birth else "—" }}
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted">Admission Date</small>
+                            <div class="fw-semibold">
+                                {{ student.admission_date.strftime("%d %b %Y") if student.admission_date else "—" }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted">Address</small>
+                            <div class="fw-semibold">{{ student.address or "—" }}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted">Medical Information</small>
+                            <div class="fw-semibold">{{ student.medical_information or "—" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Current Class Enrollment</h5>
+                </div>
+
+                <div class="card-body">
+                    {% if enrollment %}
+                        <p class="text-muted mb-1">Academic Year</p>
+                        <h6 class="fw-semibold mb-3">
+                            {{ enrollment.academic_year.name }}
+                        </h6>
+
+                        <p class="text-muted mb-1">Class</p>
+                        <h6 class="fw-semibold mb-3">
+                            {{ enrollment.class_section.school_class.name }}
+                            - {{ enrollment.class_section.name }}
+                        </h6>
+
+                        <p class="text-muted mb-1">Enrollment Date</p>
+                        <h6 class="fw-semibold">
+                            {{ enrollment.enrollment_date.strftime("%d %b %Y") if enrollment.enrollment_date else "—" }}
+                        </h6>
+                    {% else %}
+                        <p class="text-muted mb-0">No current enrollment information found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Parent / Guardian Information</h5>
+                </div>
+
+                <div class="card-body">
+                    {% if guardians %}
+                        <div class="row g-3">
+                            {% for link in guardians %}
+                                <div class="col-md-6">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <h6 class="fw-bold mb-2">
+                                            {{ link.guardian.full_name }}
+                                        </h6>
+
+                                        <p class="mb-1">
+                                            <span class="text-muted">Relationship:</span>
+                                            {{ link.guardian.relationship }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <span class="text-muted">Phone:</span>
+                                            {{ link.guardian.phone }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <span class="text-muted">Alternative Phone:</span>
+                                            {{ link.guardian.alternative_phone or "—" }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <span class="text-muted">Email:</span>
+                                            {{ link.guardian.email or "—" }}
+                                        </p>
+
+                                        <p class="mb-0">
+                                            <span class="text-muted">Address:</span>
+                                            {{ link.guardian.address or "—" }}
+                                        </p>
+
+                                        <div class="mt-3 d-flex flex-wrap gap-2">
+                                            {% if link.is_primary %}
+                                                <span class="badge bg-primary-subtle text-primary">Primary Guardian</span>
+                                            {% endif %}
+                                            {% if link.is_emergency_contact %}
+                                                <span class="badge bg-warning-subtle text-warning-emphasis">Emergency Contact</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No guardian information available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

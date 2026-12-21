@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | Mawdood Academy{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holidays.css') }}">
+{% endblock %}
+
+{% block page_heading %}
+<div class="holiday-page-heading">
+    <div>
+        <div class="holiday-eyebrow">
+            <i class="bi bi-calendar-event"></i> SCHOOL CALENDAR
+        </div>
+        <h2>{{ page_title }}</h2>
+        <p>Set up school holidays and manage non-instructional days.</p>
+    </div>
+
+    <a href="{{ url_for('holidays.index') }}" class="holiday-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Holidays</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="holiday-form-layout">
+
+    <div class="holiday-form-card">
+        <div class="holiday-form-card-header">
+            <div class="holiday-header-icon">
+                <i class="bi bi-calendar2-plus"></i>
+            </div>
+            <div>
+                <h5>Holiday Information</h5>
+                <p>Complete the details below.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="holiday-form-body">
+
+                <div class="holiday-field">
+                    <label for="name">
+                        Holiday Name <span>*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxlength="150"
+                        class="form-control"
+                        placeholder="e.g. Christmas Holiday"
+                        value="{{ request.form.get('name', holiday.name if holiday else '') }}"
+                        required
+                    >
+                    <small>Enter a clear and recognizable holiday name.</small>
+                </div>
+
+                <div class="holiday-field">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Add any additional information (optional)"
+                    >{{ request.form.get('description', holiday.description if holiday else '') }}</textarea>
+                </div>
+
+                <div class="holiday-field">
+                    <label for="academic_year_id">
+                        Academic Year <span>*</span>
+                    </label>
+                    <select
+                        id="academic_year_id"
+                        name="academic_year_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">Choose academic year</option>
+                        {% for year in academic_years %}
+                        <option
+                            value="{{ year.id }}"
+                            {% if request.form.get('academic_year_id', holiday.academic_year_id|string if holiday else '')|string == year.id|string %}selected{% endif %}
+                        >
+                            {{ year.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small>The holiday must fall within this academic year's dates.</small>
+                </div>
+
+                <div class="holiday-date-section">
+                    <div class="holiday-section-heading">
+                        <div>
+                            <h6>Holiday Duration</h6>
+                            <p>Select when the holiday begins and ends.</p>
+                        </div>
+                        <i class="bi bi-calendar-range"></i>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <div class="holiday-field">
+                                <label for="start_date">
+                                    Start Date <span>*</span>
+                                </label>
+                                <input
+                                    type="date"
+                                    id="start_date"
+                                    name="start_date"
+                                    class="form-control"
+                                    value="{{ request.form.get('start_date', holiday.start_date.isoformat() if holiday else '') }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="holiday-field">
+                                <label for="end_date">
+                                    End Date <span>*</span>
+                                </label>
+                                <input
+                                    type="date"
+                                    id="end_date"
+                                    name="end_date"
+                                    class="form-control"
+                                    value="{{ request.form.get('end_date', holiday.end_date.isoformat() if holiday else '') }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="holiday-info-note">
+                        <i class="bi bi-info-circle"></i>
+                        <div>
+                            <strong>One-day or multi-day holiday?</strong>
+                            <p>For one day, use the same start and end date. For multiple days, select the first and last dates.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="holiday-form-footer">
+                <a href="{{ url_for('holidays.index') }}" class="holiday-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="holiday-submit-btn">
+                    <i class="bi bi-check2-circle"></i>
+                    {{ 'Update Holiday' if holiday else 'Save Holiday' }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="holiday-side-note">
+        <div class="holiday-side-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <h6>Attendance Coordination</h6>
+        <p>
+            Registered holidays will be excluded from student attendance
+            once holiday integration is completed.
+        </p>
+        <div class="holiday-side-divider"></div>
+        <div class="holiday-side-tip">
+            <i class="bi bi-shield-check"></i>
+            <span>Existing attendance records will be preserved.</span>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

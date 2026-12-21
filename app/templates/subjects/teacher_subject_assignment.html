@@ -1,0 +1,334 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Subject Assignments | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="mb-1">My Subject Assignments</h2>
+        <p class="text-muted mb-0">
+            Assign subjects to your assigned class sections.
+        </p>
+    </div>
+
+    {% if active_year %}
+    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+        <i class="bi bi-calendar3 me-1"></i>
+        {{ active_year.name }}
+    </span>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .subject-card {
+        border: 0;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(15, 23, 42, .05);
+    }
+
+    .subject-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #e0f2fe;
+        color: #0284c7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .subject-form .form-label {
+        font-weight: 600;
+        color: #374151;
+        font-size: 14px;
+    }
+
+    .subject-form .form-select {
+        min-height: 47px;
+        border-radius: 9px;
+    }
+
+    .subject-form .btn {
+        min-height: 45px;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .assigned-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+
+    .assigned-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+    }
+
+    .empty-state i {
+        font-size: 36px;
+        color: #9ca3af;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    @media (max-width: 576px) {
+        .subject-card .card-body {
+            padding: 18px !important;
+        }
+    }
+</style>
+
+{% if not active_year %}
+
+<div class="alert alert-warning border-0">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    There is no active academic year. Please contact the Administrator.
+</div>
+
+{% elif not sections %}
+
+<div class="card subject-card">
+    <div class="card-body empty-state">
+        <i class="bi bi-diagram-3"></i>
+        <h5>No Assigned Class Sections</h5>
+        <p class="text-muted mb-0">
+            You have not been assigned to an active class section
+            for this academic year.
+        </p>
+    </div>
+</div>
+
+{% else %}
+
+<div class="row g-4">
+
+    <!-- CLASS SECTION AND SUBJECT SELECTION -->
+    <div class="col-12">
+        <div class="card subject-card">
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="subject-icon">
+                        <i class="bi bi-journal-plus"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="mb-1">Assign Subjects to Your Class</h5>
+                        <p class="text-muted small mb-0">
+                            Select your class section and choose a subject.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SELECT CLASS SECTION -->
+                <form method="GET"
+                      action="{{ url_for('subjects.teacher_assignments') }}"
+                      class="subject-form">
+
+                    <div class="mb-4">
+                        <label for="class_section_id" class="form-label">
+                            1. Select Assigned Class Section
+                        </label>
+
+                        <select name="class_section_id"
+                                id="class_section_id"
+                                class="form-select"
+                                onchange="this.form.submit()"
+                                required>
+
+                            <option value="">Choose a class section</option>
+
+                            {% for section in sections %}
+                            <option value="{{ section.id }}"
+                                {% if selected_section and selected_section.id == section.id %}
+                                    selected
+                                {% endif %}>
+                                {{ section.display_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            Choose one of the class sections assigned to you.
+                        </div>
+                    </div>
+
+                </form>
+
+                {% if selected_section %}
+
+                <div class="border-top pt-4">
+
+                    <div class="mb-3">
+                        <label for="subject_id" class="form-label">
+                            2. Select Subject
+                        </label>
+
+                        <p class="text-muted small mb-0">
+                            All active subjects created by the Administrator
+                            are available here.
+                        </p>
+                    </div>
+
+                    {% if all_active_subjects %}
+
+                    <form method="POST"
+                          action="{{ url_for('subjects.teacher_assignments') }}"
+                          class="subject-form">
+
+                        {{ form.hidden_tag() }}
+
+                        <input type="hidden"
+                               name="class_section_id"
+                               value="{{ selected_section.id }}">
+
+                        <div class="mb-3">
+                            <select name="subject_id"
+                                    id="subject_id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Choose a subject</option>
+
+                                {% for subject in all_active_subjects %}
+                                <option value="{{ subject.id }}"
+                                    {% if subject.id in assigned_subject_ids %}
+                                        disabled
+                                    {% endif %}>
+
+                                    {{ subject.name }} ({{ subject.code }})
+
+                                    {% if subject.id in assigned_subject_ids %}
+                                        - Already Assigned
+                                    {% endif %}
+
+                                </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Assign Subject
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                    <div class="alert alert-info mb-0">
+                        No active subjects are currently available.
+                        Please contact the Administrator.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% else %}
+
+                <div class="alert alert-light border mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Select a class section above to display the subject dropdown.
+                </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSIGNED SUBJECTS -->
+    {% if selected_section %}
+
+    <div class="col-12">
+        <div class="card subject-card">
+            <div class="card-body p-4">
+
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-3 mb-4">
+
+                    <div>
+                        <h5 class="mb-1">Assigned Subjects</h5>
+                        <p class="text-muted small mb-0">
+                            {{ selected_section.display_name }}
+                        </p>
+                    </div>
+
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                        {{ subject_assignments|length }} Subject(s)
+                    </span>
+
+                </div>
+
+                {% if subject_assignments %}
+
+                    {% for assignment in subject_assignments %}
+
+                    <div class="assigned-item">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="subject-icon">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                            <div>
+                                <div class="fw-semibold">
+                                    {{ assignment.class_subject.subject.name }}
+                                </div>
+
+                                <div class="text-muted small">
+                                    Code: {{ assignment.class_subject.subject.code }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <span class="badge bg-success-subtle text-success">
+                            Assigned
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <h6>No Subjects Assigned Yet</h6>
+                    <p class="text-muted mb-0">
+                        Choose a subject above and click Assign Subject.
+                    </p>
+                </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

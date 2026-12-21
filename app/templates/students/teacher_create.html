@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register Student | Mawdood Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('students.teacher_index') }}"
+           class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to My Students
+        </a>
+        <h3 class="fw-bold mt-3 mb-1">Register New Student</h3>
+        <p class="text-muted mb-0">
+            Register a student into one of your assigned class sections.
+        </p>
+    </div>
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="needs-validation">
+
+        {{ form.hidden_tag() }}
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">Student Information</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">First Name <span class="text-danger">*</span></label>
+                        <input type="text" name="first_name" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Middle Name</label>
+                        <input type="text" name="middle_name" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                        <input type="text" name="last_name" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Gender <span class="text-danger">*</span></label>
+                        <select name="gender" class="form-select" required>
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date"
+                               name="date_of_birth"
+                               class="form-control"
+                               max="{{ today }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Admission Date <span class="text-danger">*</span></label>
+                        <input type="date"
+                               name="admission_date"
+                               class="form-control"
+                               max="{{ today }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Assigned Class Section <span class="text-danger">*</span></label>
+                        <select name="class_section_id" class="form-select" required>
+                            <option value="">Select class section</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}">
+                                    {{ section.school_class.name }} - {{ section.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">
+                            Only your assigned classes are available.
+                        </small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Student Photograph</label>
+                        <input type="file"
+                               name="photo"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,.webp">
+                        <small class="text-muted">Maximum size: 5 MB.</small>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Residential Address</label>
+                        <textarea name="address"
+                                  class="form-control"
+                                  rows="2"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Medical Information</label>
+                        <textarea name="medical_information"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Optional medical information"></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">Parent / Guardian Information</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="guardian_full_name" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Relationship <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="guardian_relationship"
+                               class="form-control"
+                               placeholder="e.g. Mother, Father, Guardian"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                        <input type="tel" name="guardian_phone" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Alternative Phone</label>
+                        <input type="tel" name="guardian_alternative_phone" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="guardian_email" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian Address</label>
+                        <input type="text" name="guardian_address" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox"
+                                   name="is_emergency_contact"
+                                   class="form-check-input"
+                                   id="emergencyContact"
+                                   checked>
+                            <label class="form-check-label" for="emergencyContact">
+                                This guardian is an emergency contact.
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a href="{{ url_for('students.teacher_index') }}"
+               class="btn btn-light border">
+                Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-person-check me-2"></i>Register Student
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

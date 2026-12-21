@@ -1,0 +1,1364 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Mawdood Academy{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --dash-primary: #0e7490;
+        --dash-accent: #0891b2;
+        --dash-dark: #111827;
+        --dash-muted: #64748b;
+        --dash-border: #e8edf2;
+        --dash-bg: #f8fafc;
+    }
+
+    .welcome-card {
+        background: linear-gradient(115deg, #164e63 0%, #0e7490 55%, #0891b2 100%);
+        color: white;
+        border-radius: 14px;
+        padding: 30px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(14, 116, 144, 0.12);
+    }
+
+    .welcome-card h2 {
+        font-size: 23px;
+        font-weight: 750;
+        margin-bottom: 9px;
+        letter-spacing: -0.4px;
+    }
+
+    .welcome-card p {
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 560px;
+        margin: 0;
+        color: rgba(255,255,255,.88);
+    }
+
+    .welcome-icon {
+        position: absolute;
+        right: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 100px;
+        color: rgba(255,255,255,.12);
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 750;
+        color: var(--dash-dark);
+        margin-bottom: 15px;
+        letter-spacing: -.2px;
+    }
+
+    .section-subtitle {
+        font-size: 12px;
+        color: var(--dash-muted);
+        margin-top: -9px;
+        margin-bottom: 17px;
+    }
+
+    .filter-panel,
+    .stats-panel,
+    .account-panel {
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 13px;
+        padding: 21px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+    }
+
+    .filter-panel {
+        margin-bottom: 25px;
+    }
+
+    .filter-heading {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--dash-dark);
+    }
+
+    .filter-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 650;
+        color: #475569;
+        margin-bottom: 7px;
+    }
+
+    .filter-panel .form-select {
+        min-height: 42px;
+        font-size: 13px;
+        border-color: #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .filter-button {
+        min-height: 42px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 650;
+        background: var(--dash-primary);
+        border-color: var(--dash-primary);
+    }
+
+    .stat-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 13px;
+        padding: 19px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+        transition: border-color .2s, transform .2s;
+    }
+
+    .stat-card:hover {
+        border-color: #bae6fd;
+        transform: translateY(-2px);
+    }
+
+    .stat-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .stat-label {
+        color: var(--dash-muted);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    .icon-cyan {
+        background: #ecfeff;
+        color: #0e7490;
+    }
+
+    .icon-blue {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .icon-purple {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .icon-green {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--dash-dark);
+        margin-top: 13px;
+        line-height: 1.2;
+        letter-spacing: -.7px;
+    }
+
+    .stat-note {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 7px;
+    }
+
+    .stats-panel {
+        height: 100%;
+    }
+
+    .panel-heading {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--dash-dark);
+        margin-bottom: 5px;
+    }
+
+    .panel-description {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-bottom: 22px;
+    }
+
+    .gender-chart-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+    }
+
+    .gender-pie {
+        width: 175px;
+        height: 175px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .08);
+        position: relative;
+    }
+
+    .gender-legend {
+        min-width: 145px;
+        flex: 1;
+    }
+
+    .gender-legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .gender-legend-item:last-child {
+        border-bottom: none;
+    }
+
+    .legend-name {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .legend-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .legend-value {
+        font-size: 13px;
+        font-weight: 750;
+        color: var(--dash-dark);
+        white-space: nowrap;
+    }
+
+    .legend-percent {
+        display: block;
+        font-size: 10px;
+        color: #94a3b8;
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .population-chart {
+        padding-top: 3px;
+    }
+
+    .population-bar-row {
+        display: grid;
+        grid-template-columns: 100px minmax(0, 1fr) 35px;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 19px;
+    }
+
+    .population-bar-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .population-class-name {
+        font-size: 12px;
+        font-weight: 650;
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    .population-bar-track {
+        width: 100%;
+        height: 15px;
+        background: #f1f5f9;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .population-bar {
+        height: 100%;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #0e7490, #22a6bd);
+        min-width: 3px;
+        transition: width .3s ease;
+    }
+
+    .population-count {
+        text-align: right;
+        font-size: 12px;
+        font-weight: 750;
+        color: #334155;
+    }
+
+    .fee-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .fee-summary-item {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 10px;
+        padding: 14px;
+    }
+
+    .fee-summary-item span {
+        display: block;
+        font-size: 11px;
+        color: var(--dash-muted);
+        margin-bottom: 7px;
+    }
+
+    .fee-summary-item strong {
+        display: block;
+        font-size: 17px;
+        font-weight: 750;
+        color: var(--dash-dark);
+    }
+
+    .fee-category-row {
+        margin-bottom: 21px;
+    }
+
+    .fee-category-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .fee-category-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 9px;
+    }
+
+    .fee-category-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .fee-category-total {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 650;
+    }
+
+    .fee-track {
+        display: flex;
+        height: 11px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #f1f5f9;
+    }
+
+    .fee-paid {
+        background: #16a34a;
+    }
+
+    .fee-outstanding {
+        background: #ef4444;
+    }
+
+    .fee-category-details {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 10px;
+    }
+
+    .fee-category-details span {
+        color: #64748b;
+    }
+
+    .fee-legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .fee-legend .legend-name {
+        font-size: 11px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 12px;
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 10px;
+        color: #cbd5e1;
+    }
+
+    .dashboard-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 12px;
+        padding: 21px;
+        transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+
+    .dashboard-card:hover {
+        border-color: #a5dbe8;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(15, 23, 42, .04);
+    }
+
+    .card-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #ecfeff;
+        color: var(--dash-primary);
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .dashboard-card h5 {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--dash-dark);
+        margin-bottom: 7px;
+    }
+
+    .dashboard-card p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 15px;
+    }
+
+    .card-link {
+        color: var(--dash-primary);
+        font-size: 12px;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .card-link:hover {
+        color: #164e63;
+    }
+
+    .account-panel {
+        margin-top: 25px;
+    }
+
+    .account-panel h5 {
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 16px;
+        color: var(--dash-dark);
+    }
+
+    .account-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+    }
+
+    .account-detail:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: #64748b;
+    }
+
+    .detail-value {
+        font-weight: 650;
+        color: var(--dash-dark);
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 767px) {
+        .welcome-card {
+            padding: 24px 20px;
+        }
+
+        .welcome-card h2 {
+            font-size: 20px;
+        }
+
+        .welcome-icon {
+            right: 12px;
+            font-size: 65px;
+        }
+
+        .gender-chart-wrapper {
+            gap: 20px;
+        }
+
+        .gender-pie {
+            width: 150px;
+            height: 150px;
+        }
+
+        .population-bar-row {
+            grid-template-columns: 85px minmax(0, 1fr) 30px;
+            gap: 8px;
+        }
+
+        .stats-panel,
+        .filter-panel,
+        .account-panel {
+            padding: 17px;
+        }
+
+        .dashboard-card {
+            padding: 17px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .gender-chart-wrapper {
+            flex-direction: column;
+        }
+
+        .gender-legend {
+            width: 100%;
+        }
+
+        .stat-card {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+        }
+
+        .fee-summary-item strong {
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+{% set role_name = user.role.name|lower|trim if user.role else '' %}
+
+<div class="welcome-card">
+    <div class="position-relative" style="z-index: 1;">
+        <h2>Welcome, {{ user.username }}!</h2>
+
+        <p>
+            Welcome to Mawdood Academy's School Management System.
+            Manage your responsibilities and monitor important
+            school information from one central dashboard.
+        </p>
+    </div>
+
+    <i class="bi bi-mortarboard-fill welcome-icon"></i>
+</div>
+
+
+{% if role_name in ['administrator', 'headmaster'] and dashboard_data %}
+
+    <div class="filter-panel">
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <div class="filter-heading">
+                    <i class="bi bi-sliders me-2 text-info"></i>
+                    School Overview
+                </div>
+
+                <p class="mb-0 mt-1 text-muted" style="font-size: 11px;">
+                    Select an academic period to view school statistics.
+                </p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('home.index') }}">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-5">
+                    <label class="filter-label">Academic Year</label>
+
+                    <select name="academic_year" class="form-select">
+                        {% for year in dashboard_data.academic_years %}
+                            <option value="{{ year.id }}"
+                                {% if dashboard_data.selected_year and dashboard_data.selected_year.id == year.id %}selected{% endif %}>
+                                {{ year.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-5">
+                    <label class="filter-label">Term</label>
+
+                    <select name="term" class="form-select">
+                        {% for term in dashboard_data.terms %}
+                            <option value="{{ term.id }}"
+                                {% if dashboard_data.selected_term and dashboard_data.selected_term.id == term.id %}selected{% endif %}>
+                                {{ term.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary filter-button w-100">
+                        <i class="bi bi-filter me-1"></i>
+                        Apply
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+        {% if dashboard_data.selected_year %}
+            <div class="mt-3 text-muted" style="font-size: 11px;">
+                <i class="bi bi-calendar3 me-1"></i>
+                Viewing:
+                <strong>{{ dashboard_data.selected_year.name }}</strong>
+
+                {% if dashboard_data.selected_term %}
+                    — <strong>{{ dashboard_data.selected_term.name }}</strong>
+                {% else %}
+                    — All terms
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <h4 class="section-title">School Statistics</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">Total Students</span>
+                    <div class="stat-icon icon-cyan">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ dashboard_data.population.total }}
+                </div>
+
+                <div class="stat-note">Enrolled in selected period</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">Active Teachers</span>
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ dashboard_data.total_teachers }}
+                </div>
+
+                <div class="stat-note">Currently active teachers</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">Class Levels</span>
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ dashboard_data.total_classes }}
+                </div>
+
+                <div class="stat-note">
+                    {{ dashboard_data.total_sections }} active sections
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">Total Fee Charges</span>
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value" style="font-size: 20px;">
+                    GH₵ {{ "{:,.2f}".format(dashboard_data.fee_summary.total) }}
+                </div>
+
+                <div class="stat-note">Net fee obligations</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <h4 class="section-title">Student Population</h4>
+    <p class="section-subtitle">
+        View the gender distribution and student enrolment across classes.
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-5">
+            <div class="stats-panel">
+
+                <h5 class="panel-heading">Gender Distribution</h5>
+
+                <p class="panel-description">
+                    Student population by gender.
+                </p>
+
+                {% set total_gender = dashboard_data.population.total %}
+
+                {% if total_gender > 0 %}
+
+                    {% set male_percent = dashboard_data.population.male / total_gender * 100 %}
+                    {% set female_percent = dashboard_data.population.female / total_gender * 100 %}
+                    {% set other_percent = dashboard_data.population.other / total_gender * 100 %}
+                    {% set female_end = male_percent + female_percent %}
+
+                    <div class="gender-chart-wrapper">
+
+                        <div class="gender-pie"
+                             style="background: conic-gradient(
+                                #0e7490 0% {{ male_percent }}%,
+                                #8b5cf6 {{ male_percent }}% {{ female_end }}%,
+                                #f59e0b {{ female_end }}% 100%
+                             );">
+                        </div>
+
+                        <div class="gender-legend">
+
+                            <div class="gender-legend-item">
+                                <div class="legend-name">
+                                    <span class="legend-dot" style="background: #0e7490;"></span>
+                                    Male
+                                </div>
+
+                                <div class="legend-value">
+                                    {{ dashboard_data.population.male }}
+                                    <span class="legend-percent">
+                                        {{ "%.1f"|format(male_percent) }}%
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="gender-legend-item">
+                                <div class="legend-name">
+                                    <span class="legend-dot" style="background: #8b5cf6;"></span>
+                                    Female
+                                </div>
+
+                                <div class="legend-value">
+                                    {{ dashboard_data.population.female }}
+                                    <span class="legend-percent">
+                                        {{ "%.1f"|format(female_percent) }}%
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if dashboard_data.population.other > 0 %}
+                                <div class="gender-legend-item">
+                                    <div class="legend-name">
+                                        <span class="legend-dot" style="background: #f59e0b;"></span>
+                                        Other
+                                    </div>
+
+                                    <div class="legend-value">
+                                        {{ dashboard_data.population.other }}
+                                        <span class="legend-percent">
+                                            {{ "%.1f"|format(other_percent) }}%
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="mt-3 pt-2">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Total enrolled students
+                                </div>
+
+                                <div class="fw-bold" style="font-size: 21px; color: #111827;">
+                                    {{ total_gender }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-pie-chart"></i>
+                        No student gender data available for this period.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-lg-7">
+            <div class="stats-panel">
+
+                <h5 class="panel-heading">Population by Class and Section</h5>
+
+                <p class="panel-description">
+                    Student enrolment distribution across active classes and sections.
+                </p>
+
+                {% if dashboard_data.class_population %}
+
+                    {% set max_population = dashboard_data.class_population|map(attribute='total')|max %}
+
+                    <div class="population-chart">
+
+                        {% for item in dashboard_data.class_population %}
+
+                            {% set bar_width = (item.total / max_population * 100) if max_population > 0 else 0 %}
+
+                            <div class="population-bar-row">
+
+                                <div class="population-class-name">
+                                    {{ item.name }}
+                                </div>
+
+                                <div class="population-bar-track">
+                                    <div class="population-bar"
+                                         style="width: {{ bar_width }}%;">
+                                    </div>
+                                </div>
+
+                                <div class="population-count">
+                                    {{ item.total }}
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-bar-chart"></i>
+                        No class population data available.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <h4 class="section-title">Fees Overview</h4>
+    <p class="section-subtitle">
+        Monitor fee collection and outstanding fee obligations.
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-5">
+            <div class="stats-panel">
+
+                <h5 class="panel-heading">Fee Collection Summary</h5>
+
+                <p class="panel-description">
+                    Paid and outstanding fee obligations.
+                </p>
+
+                <div class="fee-summary">
+
+                    <div class="fee-summary-item">
+                        <span><i class="bi bi-check-circle me-1 text-success"></i> Paid</span>
+                        <strong class="text-success">
+                            GH₵ {{ "{:,.2f}".format(dashboard_data.fee_summary.paid) }}
+                        </strong>
+                    </div>
+
+                    <div class="fee-summary-item">
+                        <span><i class="bi bi-exclamation-circle me-1 text-danger"></i> Outstanding</span>
+                        <strong class="text-danger">
+                            GH₵ {{ "{:,.2f}".format(dashboard_data.fee_summary.outstanding) }}
+                        </strong>
+                    </div>
+
+                    <div class="fee-summary-item">
+                        <span>Paid Records</span>
+                        <strong>{{ dashboard_data.fee_summary.paid_count }}</strong>
+                    </div>
+
+                    <div class="fee-summary-item">
+                        <span>Not Paid Records</span>
+                        <strong>{{ dashboard_data.fee_summary.unpaid_count }}</strong>
+                    </div>
+
+                </div>
+
+                {% set total_fees = dashboard_data.fee_summary.total %}
+
+                {% if total_fees > 0 %}
+
+                    {% set paid_percent = dashboard_data.fee_summary.paid / total_fees * 100 %}
+                    {% set outstanding_percent = dashboard_data.fee_summary.outstanding / total_fees * 100 %}
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="font-size: 12px; font-weight: 650; color: #334155;">
+                            Collection Progress
+                        </span>
+
+                        <strong style="font-size: 12px; color: #15803d;">
+                            {{ "%.1f"|format(paid_percent) }}%
+                        </strong>
+                    </div>
+
+                    <div class="fee-track">
+                        <div class="fee-paid" style="width: {{ paid_percent }}%;"></div>
+                        <div class="fee-outstanding" style="width: {{ outstanding_percent }}%;"></div>
+                    </div>
+
+                    <div class="fee-legend">
+                        <div class="legend-name">
+                            <span class="legend-dot" style="background: #16a34a;"></span>
+                            Paid
+                        </div>
+
+                        <div class="legend-name">
+                            <span class="legend-dot" style="background: #ef4444;"></span>
+                            Outstanding
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        No fee records found for this period.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-lg-7">
+            <div class="stats-panel">
+
+                <h5 class="panel-heading">Fees by Category</h5>
+
+                <p class="panel-description">
+                    Paid and outstanding amounts for each fee category.
+                </p>
+
+                {% if dashboard_data.fee_category_summary %}
+
+                    {% for category in dashboard_data.fee_category_summary %}
+
+                        <div class="fee-category-row">
+
+                            <div class="fee-category-heading">
+                                <span class="fee-category-name">
+                                    {{ category.name }}
+                                </span>
+
+                                <span class="fee-category-total">
+                                    GH₵ {{ "{:,.2f}".format(category.total) }}
+                                </span>
+                            </div>
+
+                            {% set paid_width = (category.paid / category.total * 100) if category.total > 0 else 0 %}
+                            {% set outstanding_width = (category.outstanding / category.total * 100) if category.total > 0 else 0 %}
+
+                            <div class="fee-track">
+                                <div class="fee-paid" style="width: {{ paid_width }}%;"></div>
+                                <div class="fee-outstanding" style="width: {{ outstanding_width }}%;"></div>
+                            </div>
+
+                            <div class="fee-category-details">
+                                <span>
+                                    Paid: GH₵ {{ "{:,.2f}".format(category.paid) }}
+                                </span>
+
+                                <span>
+                                    Outstanding: GH₵ {{ "{:,.2f}".format(category.outstanding) }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="fee-legend">
+                        <div class="legend-name">
+                            <span class="legend-dot" style="background: #16a34a;"></span>
+                            Paid
+                        </div>
+
+                        <div class="legend-name">
+                            <span class="legend-dot" style="background: #ef4444;"></span>
+                            Outstanding
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-cash-stack"></i>
+                        No fee category records found.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+{% endif %}
+
+
+<!-- Quick Access -->
+
+<h4 class="section-title">Quick Access</h4>
+
+<div class="row g-3">
+
+    {% if role_name in ['administrator', 'headmaster'] %}
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h5>User Management</h5>
+
+                <p>
+                    Create and manage administrator, teacher
+                    and accountant accounts.
+                </p>
+
+                <a href="{{ url_for('users.index') }}" class="card-link">
+                    Manage Users
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <h5>Results Management</h5>
+
+                <p>
+                    Manage examination results, assessment marks,
+                    student performance and academic reports.
+                </p>
+
+                <a href="{{ url_for('results.index') }}" class="card-link">
+                    Manage Student Results
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-award"></i>
+                </div>
+
+                <h5>BECE Management</h5>
+
+                <p>
+                    Manage BECE examination batches, register JHS 3
+                    candidates, enter official grades and review
+                    candidate aggregates.
+                </p>
+
+                <a href="{{ url_for('bece.dashboard') }}" class="card-link">
+                    Manage BECE
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <h5>Fee Reports</h5>
+
+                <p>
+                    Review student fee payment statuses, monitor
+                    unpaid fees and compare records by class,
+                    term and fee category.
+                </p>
+
+                <a href="{{ url_for('fees.reports') }}" class="card-link">
+                    View Fee Reports
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    {% endif %}
+
+
+    {% if role_name == 'teacher' %}
+
+        <!-- My Subject Assignments -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
+
+                <h5>My Subject Assignments</h5>
+
+                <p>
+                    Select and manage existing school subjects
+                    for your assigned classes.
+                </p>
+
+                <a href="{{ url_for('subjects.teacher_assignments') }}" class="card-link">
+                    Manage Subject Assignments
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <!-- My Students -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <h5>My Students</h5>
+
+                <p>
+                    Register students and manage student information
+                    for your assigned classes.
+                </p>
+
+                <a href="{{ url_for('students.teacher_index') }}" class="card-link">
+                    Manage My Students
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <!-- Fee Marking -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+
+                <h5>Fee Marking</h5>
+
+                <p>
+                    View fee records for your assigned classes and
+                    update each student's payment status as Paid
+                    or Not Paid.
+                </p>
+
+                <a href="{{ url_for('fees.teacher_register') }}" class="card-link">
+                    Open Fee Register
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <!-- Teaching Responsibilities -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+
+                <h5>Teaching Responsibilities</h5>
+
+                <p>
+                    Access your assigned classes, subjects,
+                    student attendance and academic records.
+                </p>
+
+                <span class="text-muted small">
+                    Additional teaching tools coming soon
+                </span>
+            </div>
+        </div>
+
+
+        <!-- Student Results -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+                <h5>Student Results</h5>
+
+                <p>
+                    Enter examination-only marks and assessment
+                    plus examination marks for your assigned classes
+                    and subjects.
+                </p>
+
+                <a href="{{ url_for('results.index') }}" class="card-link">
+                    Enter Student Results
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+
+        <!-- BECE Management -->
+        {% if has_bece_access %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="dashboard-card">
+                    <div class="card-icon">
+                        <i class="bi bi-award"></i>
+                    </div>
+
+                    <h5>BECE Management</h5>
+
+                    <p>
+                        Access BECE candidates and enter or update
+                        official examination grades for the JHS 3 class.
+                    </p>
+
+                    <a href="{{ url_for('bece.dashboard') }}" class="card-link">
+                        Open BECE Management
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+
+    {% if role_name == 'accountant' %}
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <h5>Financial Management</h5>
+
+                <p>
+                    Access financial management tools and
+                    relevant school fee information.
+                </p>
+
+                <span class="text-muted small">
+                    Coming in the next development phase
+                </span>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Account Information -->
+
+<div class="account-panel">
+
+    <h5>
+        <i class="bi bi-person-circle me-2 text-info"></i>
+        Account Information
+    </h5>
+
+    <div class="account-detail">
+        <span class="detail-label">Username</span>
+        <span class="detail-value">{{ user.username }}</span>
+    </div>
+
+    <div class="account-detail">
+        <span class="detail-label">Email Address</span>
+        <span class="detail-value">{{ user.email }}</span>
+    </div>
+
+    <div class="account-detail">
+        <span class="detail-label">Account Role</span>
+        <span class="detail-value">
+            {{ user.role.name if user.role else 'Not Assigned' }}
+        </span>
+    </div>
+
+    <div class="account-detail">
+        <span class="detail-label">Account Status</span>
+        <span class="detail-value text-success">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            Active
+        </span>
+    </div>
+
+</div>
+
+{% endblock %}

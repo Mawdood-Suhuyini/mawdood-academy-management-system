@@ -1,0 +1,204 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Student Promotion{% endblock %}
+
+{% block page_heading %}
+Review Student Promotion
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h5 class="mb-1">Promotion Preview</h5>
+            <p class="text-muted mb-0">
+                Review the students and their proposed destinations.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('promotions.index') }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-arrow-left me-2"></i>
+            Back
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card promotion-summary-card">
+                <small>Previous Academic Year</small>
+                <h5>{{ source_year.name }}</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card promotion-summary-card">
+                <small>New Academic Year</small>
+                <h5>{{ target_year.name }}</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card promotion-summary-card">
+                <small>Students Selected</small>
+                <h5>{{ enrollments|length }}</h5>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card promotion-card">
+        <div class="card-header">
+            <h5 class="mb-1">
+                {{ source_section.school_class.name }}{{ source_section.name }}
+            </h5>
+            <p class="text-muted small mb-0">
+                Choose the destination for each student.
+            </p>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for('promotions.confirm') }}"
+                onsubmit="return confirmPromotion();"
+            >
+                {{ form.hidden_tag() }}
+
+                <input
+                    type="hidden"
+                    name="source_year_id"
+                    value="{{ source_year.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="target_year_id"
+                    value="{{ target_year.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="source_section_id"
+                    value="{{ source_section.id }}"
+                >
+
+                <div class="table-responsive">
+                    <table class="table promotion-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Current Class</th>
+                                <th>New Class / Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for enrollment in enrollments %}
+                            <tr>
+                                <td>
+                                    <strong>{{ enrollment.student.student_id }}</strong>
+                                    <input
+                                        type="hidden"
+                                        name="enrollment_ids"
+                                        value="{{ enrollment.id }}"
+                                    >
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.first_name }}
+                                    {% if enrollment.student.middle_name %}
+                                        {{ enrollment.student.middle_name }}
+                                    {% endif %}
+                                    {{ enrollment.student.last_name }}
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-light text-dark">
+                                        {{ source_section.school_class.name }}{{ source_section.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if next_class_name %}
+                                    <select
+                                        name="destination_{{ enrollment.id }}"
+                                        class="form-select destination-select"
+                                        required
+                                    >
+                                        {% for section in target_sections %}
+                                        <option
+                                            value="{{ section.id }}"
+                                            {% if suggested_section and section.id == suggested_section.id %}selected{% endif %}
+                                        >
+                                            {{ section.school_class.name }}{{ section.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}
+                                    <select
+                                        name="destination_{{ enrollment.id }}"
+                                        class="form-select"
+                                        required
+                                    >
+                                        <option value="graduated" selected>
+                                            Graduate / Complete School
+                                        </option>
+                                    </select>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="promotion-notice mt-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>
+                        Confirm only when you are satisfied with the
+                        destination assigned to every student. This action
+                        updates enrollment records and cannot be undone
+                        through this page.
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                    <a
+                        href="{{ url_for('promotions.index') }}"
+                        class="btn btn-light border"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary px-4"
+                    >
+                        <i class="bi bi-check-circle me-2"></i>
+                        Confirm Promotion
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function confirmPromotion() {
+    return confirm(
+        "Are you sure you want to confirm these student promotions? " +
+        "Previous enrollment records will be preserved."
+    );
+}
+</script>
+{% endblock %}

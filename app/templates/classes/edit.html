@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Class | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div>
+    <h4 class="fw-bold mb-1">Edit Class</h4>
+    <p class="text-muted mb-0">Update class information.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="mb-4">
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex p-3">
+                        <i class="bi bi-pencil-square fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mt-3 mb-1">Update Class Information</h5>
+                    <p class="text-muted small mb-0">
+                        Editing {{ school_class.name }}.
+                    </p>
+                </div>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">
+                            Class Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               id="name"
+                               class="form-control"
+                               value="{{ school_class.name }}"
+                               maxlength="50"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  id="description"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="255"
+                                  placeholder="Optional description">{{ school_class.description or '' }}</textarea>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Changes
+                        </button>
+
+                        <a href="{{ url_for('classes.index') }}"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

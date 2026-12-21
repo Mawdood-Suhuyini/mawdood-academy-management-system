@@ -1,0 +1,770 @@
+
+{% extends "base.html" %}
+
+{% block title %}Class Management | Mawdood Academy{% endblock %}
+
+{% block styles %}
+<style>
+    .class-page {
+        --class-primary: #0e7490;
+        --class-primary-light: #ecfeff;
+        --class-dark: #1e293b;
+        --class-muted: #64748b;
+        --class-border: #e5e7eb;
+        --class-surface: #f8fafc;
+    }
+
+    .class-page .page-description {
+        color: var(--class-muted);
+        font-size: 0.9rem;
+    }
+
+    .class-page .btn-add-class {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: var(--class-primary);
+        border: 1px solid var(--class-primary);
+        color: #fff;
+        border-radius: 9px;
+        padding: 10px 16px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        transition: background 0.2s ease;
+    }
+
+    .class-page .btn-add-class:hover {
+        background: #155e75;
+        border-color: #155e75;
+        color: #fff;
+    }
+
+    /* Overview cards */
+
+    .class-page .stat-card {
+        height: 100%;
+        padding: 20px;
+        background: #fff;
+        border: 1px solid var(--class-border);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .class-page .stat-icon {
+        width: 47px;
+        height: 47px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.25rem;
+    }
+
+    .class-page .stat-icon.classes {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    .class-page .stat-icon.active {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .class-page .stat-icon.sections {
+        background: #f0fdfa;
+        color: #0f766e;
+    }
+
+    .class-page .stat-label {
+        color: var(--class-muted);
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .class-page .stat-value {
+        color: var(--class-dark);
+        font-size: 1.55rem;
+        font-weight: 750;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    /* Main content */
+
+    .class-page .content-card {
+        background: #fff;
+        border: 1px solid var(--class-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .class-page .content-header {
+        padding: 20px 23px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .class-page .content-title {
+        color: var(--class-dark);
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .class-page .content-subtitle {
+        color: var(--class-muted);
+        font-size: 0.79rem;
+        margin: 0;
+    }
+
+    .class-page .record-count {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 20px;
+        padding: 6px 11px;
+        font-size: 0.73rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    /* Table */
+
+    .class-page .table-wrapper {
+        padding: 0 20px 8px;
+    }
+
+    .class-page .class-table {
+        width: 100%;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .class-page .class-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 14px 12px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--class-border);
+    }
+
+    .class-page .class-table tbody td {
+        padding: 14px 12px;
+        color: #475569;
+        font-size: 0.83rem;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .class-page .class-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .class-page .class-table tbody tr:hover {
+        background: #fafcfd;
+    }
+
+    .class-page .class-name {
+        color: var(--class-dark);
+        font-weight: 700;
+        font-size: 0.87rem;
+    }
+
+    .class-page .description-text {
+        color: var(--class-muted);
+        font-size: 0.8rem;
+    }
+
+    /* Muted information badges */
+
+    .class-page .info-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 9px;
+        border-radius: 7px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .class-page .organisation-badge {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .class-page .section-badge {
+        background: #f0fdfa;
+        color: #0f766e;
+    }
+
+    .class-page .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .class-page .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .class-page .status-active {
+        color: #047857;
+        background: #ecfdf5;
+    }
+
+    .class-page .status-inactive {
+        color: #64748b;
+        background: #f1f5f9;
+    }
+
+    /* Action buttons */
+
+    .class-page .action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .class-page .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.15s ease;
+    }
+
+    .class-page .btn-sections {
+        color: #0f766e;
+        background: #f0fdfa;
+        border: 1px solid #ccfbf1;
+    }
+
+    .class-page .btn-sections:hover {
+        background: #ccfbf1;
+        color: #115e59;
+    }
+
+    .class-page .btn-edit {
+        color: #475569;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        width: 35px;
+        padding: 6px;
+    }
+
+    .class-page .btn-edit:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    .class-page .btn-deactivate {
+        color: #b45353;
+        background: #fff;
+        border: 1px solid #f1d5d5;
+        width: 35px;
+        padding: 6px;
+    }
+
+    .class-page .btn-deactivate:hover {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .class-page .btn-activate {
+        color: #047857;
+        background: #fff;
+        border: 1px solid #a7f3d0;
+        width: 35px;
+        padding: 6px;
+    }
+
+    .class-page .btn-activate:hover {
+        background: #ecfdf5;
+        color: #065f46;
+    }
+
+    /* Mobile cards */
+
+    .class-page .mobile-class-list {
+        display: none;
+        padding: 15px;
+    }
+
+    .class-page .mobile-class-card {
+        border: 1px solid var(--class-border);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 12px;
+    }
+
+    .class-page .mobile-class-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .class-page .mobile-class-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .class-page .mobile-class-name {
+        color: var(--class-dark);
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .class-page .mobile-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 0;
+        font-size: 0.79rem;
+    }
+
+    .class-page .mobile-detail-label {
+        color: var(--class-muted);
+    }
+
+    .class-page .mobile-detail-value {
+        color: var(--class-dark);
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .class-page .mobile-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 13px;
+        margin-top: 10px;
+        border-top: 1px solid #edf0f3;
+    }
+
+    /* Empty state */
+
+    .class-page .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .class-page .empty-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 18px;
+        font-size: 1.8rem;
+    }
+
+    .class-page .empty-state h6 {
+        color: var(--class-dark);
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .class-page .empty-state p {
+        color: var(--class-muted);
+        font-size: 0.84rem;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 767.98px) {
+        .class-page .stat-card {
+            padding: 16px;
+        }
+
+        .class-page .stat-value {
+            font-size: 1.35rem;
+        }
+
+        .class-page .content-header {
+            padding: 17px;
+        }
+
+        .class-page .table-wrapper {
+            display: none;
+        }
+
+        .class-page .mobile-class-list {
+            display: block;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .class-page .btn-add-class {
+            width: 100%;
+        }
+
+        .class-page .page-description {
+            font-size: 0.82rem;
+        }
+
+        .class-page .mobile-actions .action-btn {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_heading %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h4 class="fw-bold mb-1">Class Management</h4>
+        <p class="page-description mb-0">
+            Manage school classes and their sections.
+        </p>
+    </div>
+
+    <a href="{{ url_for('classes.create') }}" class="btn btn-add-class">
+        <i class="bi bi-plus-lg"></i>
+        Add New Class
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% set total_sections = namespace(value=0) %}
+
+{% for school_class in school_classes %}
+    {% if school_class.has_sections %}
+        {% set total_sections.value = total_sections.value + school_class.sections|rejectattr('name', 'equalto', '__DEFAULT__')|list|length %}
+    {% endif %}
+{% endfor %}
+
+<div class="class-page">
+
+    <!-- Overview Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="stat-card">
+                <div class="stat-icon classes">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Classes</div>
+                    <h4 class="stat-value">{{ school_classes|length }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="stat-card">
+                <div class="stat-icon active">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Active Classes</div>
+                    <h4 class="stat-value">
+                        {{ school_classes|selectattr('is_active')|list|length }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="stat-card">
+                <div class="stat-icon sections">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Sections</div>
+                    <h4 class="stat-value">{{ total_sections.value }}</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- School Classes -->
+    <div class="content-card">
+
+        <div class="content-header">
+            <div>
+                <h5 class="content-title">School Classes</h5>
+                <p class="content-subtitle">
+                    View and manage the school's class structure.
+                </p>
+            </div>
+
+            <span class="record-count">
+                {{ school_classes|length }} Records
+            </span>
+        </div>
+
+        {% if school_classes %}
+
+        <!-- Desktop Table -->
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table class-table">
+
+                    <thead>
+                        <tr>
+                            <th>Class Name</th>
+                            <th>Description</th>
+                            <th>Organisation</th>
+                            <th>Sections</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for school_class in school_classes %}
+                        <tr>
+
+                            <td>
+                                <span class="class-name">
+                                    {{ school_class.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="description-text">
+                                    {{ school_class.description or 'No description' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if school_class.has_sections %}
+                                    <span class="info-badge organisation-badge">
+                                        <i class="bi bi-diagram-3"></i>
+                                        Multiple sections
+                                    </span>
+                                {% else %}
+                                    <span class="info-badge organisation-badge">
+                                        <i class="bi bi-collection"></i>
+                                        Single grouping
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if school_class.has_sections %}
+                                    <span class="info-badge section-badge">
+                                        {{ school_class.sections|rejectattr('name', 'equalto', '__DEFAULT__')|list|length }}
+                                        section(s)
+                                    </span>
+                                {% else %}
+                                    <span class="description-text">
+                                        Not applicable
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if school_class.is_active %}
+                                    <span class="status-badge status-active">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-inactive">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+
+                                    {% if school_class.has_sections %}
+                                    <a href="{{ url_for('classes.sections', class_id=school_class.id) }}"
+                                       class="btn action-btn btn-sections"
+                                       title="Manage sections">
+                                        <i class="bi bi-diagram-3"></i>
+                                        Sections
+                                    </a>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('classes.edit', class_id=school_class.id) }}"
+                                       class="btn action-btn btn-edit"
+                                       title="Edit class"
+                                       aria-label="Edit {{ school_class.name }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('classes.toggle_status', class_id=school_class.id) }}"
+                                          onsubmit="return confirm('Are you sure you want to change this class status?');">
+
+                                        {{ form.hidden_tag() }}
+
+                                        <button type="submit"
+                                                class="btn action-btn {% if school_class.is_active %}btn-deactivate{% else %}btn-activate{% endif %}"
+                                                title="{% if school_class.is_active %}Deactivate{% else %}Activate{% endif %}"
+                                                aria-label="{% if school_class.is_active %}Deactivate{% else %}Activate{% endif %} {{ school_class.name }}">
+                                            {% if school_class.is_active %}
+                                                <i class="bi bi-pause-circle"></i>
+                                            {% else %}
+                                                <i class="bi bi-play-circle"></i>
+                                            {% endif %}
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <!-- Mobile Class Cards -->
+        <div class="mobile-class-list">
+
+            {% for school_class in school_classes %}
+            <div class="mobile-class-card">
+
+                <div class="mobile-class-heading">
+                    <h6 class="mobile-class-name">
+                        {{ school_class.name }}
+                    </h6>
+
+                    {% if school_class.is_active %}
+                        <span class="status-badge status-active">Active</span>
+                    {% else %}
+                        <span class="status-badge status-inactive">Inactive</span>
+                    {% endif %}
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Description</span>
+                    <span class="mobile-detail-value">
+                        {{ school_class.description or 'No description' }}
+                    </span>
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Organisation</span>
+                    <span class="mobile-detail-value">
+                        {% if school_class.has_sections %}
+                            Multiple sections
+                        {% else %}
+                            Single grouping
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Sections</span>
+                    <span class="mobile-detail-value">
+                        {% if school_class.has_sections %}
+                            {{ school_class.sections|rejectattr('name', 'equalto', '__DEFAULT__')|list|length }}
+                            section(s)
+                        {% else %}
+                            Not applicable
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="mobile-actions">
+
+                    {% if school_class.has_sections %}
+                    <a href="{{ url_for('classes.sections', class_id=school_class.id) }}"
+                       class="btn action-btn btn-sections">
+                        <i class="bi bi-diagram-3"></i>
+                        Sections
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('classes.edit', class_id=school_class.id) }}"
+                       class="btn action-btn btn-edit"
+                       title="Edit class">
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('classes.toggle_status', class_id=school_class.id) }}"
+                          class="flex-grow-1"
+                          onsubmit="return confirm('Are you sure you want to change this class status?');">
+
+                        {{ form.hidden_tag() }}
+
+                        <button type="submit"
+                                class="btn action-btn w-100 {% if school_class.is_active %}btn-deactivate{% else %}btn-activate{% endif %}">
+                            {% if school_class.is_active %}
+                                <i class="bi bi-pause-circle"></i>
+                                Deactivate
+                            {% else %}
+                                <i class="bi bi-play-circle"></i>
+                                Activate
+                            {% endif %}
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+
+            <h6>No Classes Added Yet</h6>
+
+            <p>
+                Start by creating the school's first class.
+            </p>
+
+            <a href="{{ url_for('classes.create') }}" class="btn btn-add-class">
+                <i class="bi bi-plus-lg"></i>
+                Create First Class
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

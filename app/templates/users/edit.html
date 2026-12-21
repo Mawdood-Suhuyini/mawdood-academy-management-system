@@ -1,0 +1,261 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit User | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Edit User Account{% endblock %}
+
+{% block styles %}
+<style>
+    .page-intro {
+        margin-bottom: 22px;
+    }
+
+    .page-intro h4 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+
+    .page-intro p {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .form-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 25px;
+        max-width: 850px;
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .form-control {
+        min-height: 43px;
+        border-color: #e5e7eb;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .form-control:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .account-summary {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 22px;
+    }
+
+    .summary-label {
+        color: #6b7280;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .summary-value {
+        color: #111827;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        background: #ecfeff;
+        color: #0e7490;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .btn-save {
+        background: #0891b2;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .btn-save:hover {
+        background: #0e7490;
+        color: #ffffff;
+    }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    @media (max-width: 576px) {
+        .form-card {
+            padding: 18px 15px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions a,
+        .form-actions button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-intro">
+
+    <h4>Edit Account</h4>
+
+    <p>
+        Update the account information for
+        <strong>{{ user.username }}</strong>.
+    </p>
+
+</div>
+
+
+<div class="form-card">
+
+    <h5 class="form-section-title">
+        <i class="bi bi-person-gear me-2 text-info"></i>
+        Account Details
+    </h5>
+
+
+    <div class="account-summary">
+
+        <div class="row g-3">
+
+            <div class="col-6">
+
+                <div class="summary-label">Account Role</div>
+
+                <div class="summary-value">
+                    <span class="role-badge">
+                        {{ user.role.name if user.role else 'Unassigned' }}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="col-6">
+
+                <div class="summary-label">Account Status</div>
+
+                <div class="summary-value">
+                    {% if user.is_active %}
+                        <span class="text-success">Active</span>
+                    {% else %}
+                        <span class="text-danger">Inactive</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <form method="POST" action="{{ url_for('users.edit', user_id=user.id) }}">
+
+        {{ form.hidden_tag() }}
+
+        <div class="row g-3">
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Username
+                </label>
+
+                {{ form.username(class="form-control", placeholder="Enter username") }}
+
+                {% for error in form.username.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Email Address
+                </label>
+
+                {{ form.email(class="form-control", placeholder="Enter email address") }}
+
+                {% for error in form.email.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('users.index') }}" class="btn-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check-circle me-1"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

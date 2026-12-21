@@ -1,0 +1,425 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create User | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Create New User{% endblock %}
+
+{% block styles %}
+<style>
+    .form-heading {
+        margin-bottom: 22px;
+    }
+
+    .form-heading h4 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+
+    .form-heading p {
+        color: #6b7280;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .form-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        padding-bottom: 13px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 43px;
+        border-color: #e5e7eb;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 85px;
+    }
+
+    .form-text {
+        font-size: 11px;
+        color: #9ca3af;
+    }
+
+    .required-mark {
+        color: #dc2626;
+    }
+
+    .teacher-fields {
+        display: none;
+    }
+
+    .teacher-fields.show {
+        display: block;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-save {
+        background: #0891b2;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .btn-save:hover {
+        background: #0e7490;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    .info-note {
+        background: #ecfeff;
+        border: 1px solid #cffafe;
+        border-radius: 8px;
+        padding: 13px 15px;
+        color: #155e75;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 576px) {
+        .form-card {
+            padding: 18px 15px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions a,
+        .form-actions button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="form-heading">
+
+    <h4>Create New Account</h4>
+
+    <p>
+        Register a new administrator, teacher or accountant
+        in the school management system.
+    </p>
+
+</div>
+
+
+<div class="info-note">
+    <i class="bi bi-info-circle-fill me-2"></i>
+    A secure login account will be created. Teacher accounts
+    will also receive a linked teacher profile.
+</div>
+
+
+<form method="POST" action="{{ url_for('users.create') }}">
+
+    {{ form.hidden_tag() }}
+
+    <!-- Account Information -->
+
+    <div class="form-card">
+
+        <h5 class="form-section-title">
+            <i class="bi bi-person-circle me-2 text-info"></i>
+            Account Information
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Username <span class="required-mark">*</span>
+                </label>
+
+                {{ form.username(class="form-control", placeholder="Enter username") }}
+
+                {% for error in form.username.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Email Address <span class="required-mark">*</span>
+                </label>
+
+                {{ form.email(class="form-control", placeholder="Enter email address") }}
+
+                {% for error in form.email.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Password <span class="required-mark">*</span>
+                </label>
+
+                {{ form.password(class="form-control", placeholder="Minimum 8 characters") }}
+
+                {% for error in form.password.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+                <div class="form-text">Use at least 8 characters.</div>
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Confirm Password <span class="required-mark">*</span>
+                </label>
+
+                {{ form.confirm_password(class="form-control", placeholder="Confirm password") }}
+
+                {% for error in form.confirm_password.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Account Type <span class="required-mark">*</span>
+                </label>
+
+                {{ form.role(class="form-select", id="roleSelect") }}
+
+                {% for error in form.role.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Teacher Profile Information -->
+
+    <div class="form-card teacher-fields" id="teacherFields">
+
+        <h5 class="form-section-title">
+            <i class="bi bi-person-workspace me-2 text-info"></i>
+            Teacher Profile Information
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Employee ID <span class="required-mark">*</span>
+                </label>
+
+                {{ form.employee_id(class="form-control", id="employeeId", placeholder="e.g. TCH001") }}
+
+                {% for error in form.employee_id.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Full Name <span class="required-mark">*</span>
+                </label>
+
+                {{ form.full_name(class="form-control", id="fullName", placeholder="Enter teacher's full name") }}
+
+                {% for error in form.full_name.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Gender <span class="required-mark">*</span>
+                </label>
+
+                {{ form.gender(class="form-select", id="gender") }}
+
+                {% for error in form.gender.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Phone Number <span class="required-mark">*</span>
+                </label>
+
+                {{ form.phone(class="form-control", id="phone", placeholder="Enter phone number") }}
+
+                {% for error in form.phone.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label class="form-label">
+                    Employment Date <span class="required-mark">*</span>
+                </label>
+
+                {{ form.employment_date(class="form-control", id="employmentDate") }}
+
+                {% for error in form.employment_date.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Residential Address
+                </label>
+
+                {{ form.address(class="form-control", id="address", placeholder="Enter residential address") }}
+
+                {% for error in form.address.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Form Actions -->
+
+    <div class="form-actions">
+
+        <a href="{{ url_for('users.index') }}" class="btn-cancel">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn-save">
+            <i class="bi bi-person-plus-fill me-1"></i>
+            Create Account
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    const roleSelect = document.getElementById("roleSelect");
+    const teacherFields = document.getElementById("teacherFields");
+
+    const teacherInputs = [
+        document.getElementById("employeeId"),
+        document.getElementById("fullName"),
+        document.getElementById("gender"),
+        document.getElementById("phone"),
+        document.getElementById("employmentDate")
+    ];
+
+    function updateTeacherFields() {
+
+        const isTeacher = roleSelect.value === "Teacher";
+
+        teacherFields.classList.toggle("show", isTeacher);
+
+        teacherInputs.forEach(input => {
+            if (input) {
+                input.required = isTeacher;
+            }
+        });
+    }
+
+    roleSelect.addEventListener("change", updateTeacherFields);
+
+    updateTeacherFields();
+</script>
+{% endblock %}

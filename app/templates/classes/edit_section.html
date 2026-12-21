@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Section | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div>
+    <h4 class="fw-bold mb-1">Edit Class Section</h4>
+    <p class="text-muted mb-0">Update the section information.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="mb-4">
+                    <div class="rounded-3 bg-info bg-opacity-10 text-info d-inline-flex p-3">
+                        <i class="bi bi-pencil-square fs-3"></i>
+                    </div>
+
+                    <h5 class="fw-bold mt-3 mb-1">Update Section</h5>
+                    <p class="text-muted small mb-0">
+                        Edit the section under {{ school_class.name }}.
+                    </p>
+                </div>
+
+                <div class="alert alert-light border">
+                    <span class="text-muted small">Selected Class</span>
+                    <div class="fw-bold">{{ school_class.name }}</div>
+                </div>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label for="name" class="form-label fw-semibold">
+                            Section Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               id="name"
+                               class="form-control"
+                               value="{{ section.name }}"
+                               maxlength="10"
+                               required>
+
+                        <div class="form-text">
+                            The full class name will be {{ school_class.name }}
+                            followed by the section identifier.
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Changes
+                        </button>
+
+                        <a href="{{ url_for('classes.sections', class_id=school_class.id) }}"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

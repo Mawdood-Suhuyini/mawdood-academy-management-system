@@ -1,0 +1,561 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Management | Mawdood Academy{% endblock %}
+
+{% block page_heading %}User Management{% endblock %}
+
+{% block styles %}
+<style>
+    .page-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-intro h4 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+
+    .page-intro p {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .btn-create {
+        background: #0891b2;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .btn-create:hover {
+        background: #0e7490;
+        color: white;
+    }
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .filter-card .form-control,
+    .filter-card .form-select {
+        font-size: 13px;
+        min-height: 40px;
+        border-color: #e5e7eb;
+    }
+
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .btn-filter {
+        background: #111827;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 9px 18px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .btn-filter:hover {
+        background: #374151;
+        color: white;
+    }
+
+    .btn-reset {
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 9px 12px;
+    }
+
+    .users-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .users-card-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .users-card-header h5 {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+    }
+
+    .users-count {
+        font-size: 11px;
+        color: #6b7280;
+    }
+
+    .table {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        font-size: 12px;
+        color: #374151;
+        border-color: #f1f5f9;
+    }
+
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-initial {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfeff;
+        color: #0e7490;
+        font-weight: 800;
+    }
+
+    .user-cell strong {
+        display: block;
+        color: #111827;
+        font-size: 12px;
+    }
+
+    .user-cell small {
+        color: #9ca3af;
+        font-size: 10px;
+    }
+
+    .role-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .role-administrator {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+
+    .role-teacher {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .role-accountant {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: white;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .action-btn:hover {
+        background: #f1f5f9;
+        color: #0891b2;
+    }
+
+    .action-btn.danger:hover {
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-state i {
+        font-size: 40px;
+        color: #cbd5e1;
+    }
+
+    .empty-state h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #374151;
+        margin-top: 12px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+        color: #9ca3af;
+    }
+
+    @media (max-width: 576px) {
+        .page-intro {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .btn-create {
+            width: 100%;
+            text-align: center;
+        }
+
+        .filter-card {
+            padding: 14px;
+        }
+
+        .users-card-header {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-intro">
+
+    <div>
+        <h4>System Users</h4>
+        <p>View and manage all Mawdood Academy system accounts.</p>
+    </div>
+
+    <a href="{{ url_for('users.create') }}" class="btn-create">
+        <i class="bi bi-person-plus-fill me-1"></i>
+        Create New User
+    </a>
+
+</div>
+
+
+<!-- Search and Filter -->
+
+<div class="filter-card">
+
+    <form method="GET" action="{{ url_for('users.index') }}">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-12 col-md-6 col-lg-5">
+
+                <label class="form-label small fw-semibold">
+                    Search Users
+                </label>
+
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search username or email..."
+                    value="{{ search }}"
+                >
+
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-4">
+
+                <label class="form-label small fw-semibold">
+                    Filter by Role
+                </label>
+
+                <select name="role" class="form-select">
+
+                    <option value="">All Roles</option>
+
+                    <option value="Administrator"
+                        {% if selected_role == 'Administrator' %}selected{% endif %}>
+                        Administrator
+                    </option>
+
+                    <option value="Teacher"
+                        {% if selected_role == 'Teacher' %}selected{% endif %}>
+                        Teacher
+                    </option>
+
+                    <option value="Accountant"
+                        {% if selected_role == 'Accountant' %}selected{% endif %}>
+                        Accountant
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-12 col-md-2 col-lg-3 d-flex gap-2">
+
+                <button type="submit" class="btn-filter">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </button>
+
+                <a href="{{ url_for('users.index') }}" class="btn-reset">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Users Table -->
+
+<div class="users-card">
+
+    <div class="users-card-header">
+
+        <h5>
+            <i class="bi bi-people me-2 text-info"></i>
+            Registered Users
+        </h5>
+
+        <span class="users-count">
+            {{ users|length }} account(s)
+        </span>
+
+    </div>
+
+
+    {% if users %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for account in users %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="user-cell">
+
+                                    <div class="user-initial">
+                                        {{ account.username[0]|upper }}
+                                    </div>
+
+                                    <div>
+                                        <strong>{{ account.username }}</strong>
+
+                                        {% if account.id == current_user.id %}
+                                            <small>Your account</small>
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>{{ account.email }}</td>
+
+                            <td>
+
+                                {% set role_name = account.role.name|lower if account.role else '' %}
+
+                                <span class="role-badge
+                                    {% if role_name == 'administrator' %}
+                                        role-administrator
+                                    {% elif role_name == 'teacher' %}
+                                        role-teacher
+                                    {% else %}
+                                        role-accountant
+                                    {% endif %}">
+
+                                    {{ account.role.name if account.role else 'Unassigned' }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {% if account.is_active %}
+
+                                    <span class="status-badge status-active">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-inactive">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ account.created_at.strftime('%d %b %Y') if account.created_at else '—' }}
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex justify-content-center gap-1">
+
+                                    <a
+                                        href="{{ url_for('users.edit', user_id=account.id) }}"
+                                        class="action-btn"
+                                        title="Edit User"
+                                    >
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for('users.reset_password', user_id=account.id) }}"
+                                        class="action-btn"
+                                        title="Reset Password"
+                                    >
+                                        <i class="bi bi-key"></i>
+                                    </a>
+
+                                    {% if account.id != current_user.id %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('users.toggle_status', user_id=account.id) }}"
+                                            onsubmit="return confirm('Are you sure you want to change this account status?');"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn {% if account.is_active %}danger{% endif %}"
+                                                title="{% if account.is_active %}Deactivate User{% else %}Activate User{% endif %}"
+                                            >
+
+                                                {% if account.is_active %}
+                                                    <i class="bi bi-person-x"></i>
+                                                {% else %}
+                                                    <i class="bi bi-person-check"></i>
+                                                {% endif %}
+
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-people"></i>
+
+            <h5>No Users Found</h5>
+
+            <p>
+                No accounts match your search. You can create a new user
+                or adjust your search filters.
+            </p>
+
+            <a href="{{ url_for('users.create') }}" class="btn-create d-inline-block">
+                <i class="bi bi-person-plus me-1"></i>
+                Create User
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

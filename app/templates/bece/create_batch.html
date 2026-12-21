@@ -1,0 +1,374 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create BECE Batch | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Create BECE Batch{% endblock %}
+
+{% block content %}
+
+<style>
+    .bece-form-page {
+        color: #111827;
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    .bece-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: .86rem;
+        font-weight: 600;
+        margin-bottom: 19px;
+    }
+
+    .bece-back-link:hover {
+        color: #0891b2;
+    }
+
+    .bece-form-hero {
+        background: linear-gradient(120deg, #0e7490, #0891b2);
+        border-radius: 17px;
+        padding: 25px;
+        color: white;
+        margin-bottom: 22px;
+    }
+
+    .bece-form-hero h2 {
+        font-size: 1.35rem;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .bece-form-hero p {
+        color: #cffafe;
+        font-size: .88rem;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .bece-form-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .bece-form-panel-header {
+        padding: 19px 22px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bece-form-panel-header h5 {
+        font-size: 1rem;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .bece-form-panel-header p {
+        color: #64748b;
+        font-size: .82rem;
+        margin: 0;
+    }
+
+    .bece-form-panel-body {
+        padding: 24px 22px;
+    }
+
+    .bece-form-label {
+        display: block;
+        font-size: .84rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .bece-required {
+        color: #dc2626;
+    }
+
+    .bece-input,
+    .bece-select {
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid #dbe1e8;
+        border-radius: 9px;
+        padding: 10px 13px;
+        color: #111827;
+        background: #fff;
+        font-size: .88rem;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .bece-input:focus,
+    .bece-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8,145,178,.12);
+    }
+
+    .bece-textarea {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    .bece-field-hint {
+        display: block;
+        color: #94a3b8;
+        font-size: .76rem;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .bece-form-divider {
+        border-top: 1px solid #f1f5f9;
+        margin: 23px 0;
+    }
+
+    .bece-info-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 14px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 10px;
+        color: #075985;
+        font-size: .81rem;
+        line-height: 1.55;
+    }
+
+    .bece-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #0891b2;
+        color: #fff;
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 19px;
+        font-size: .87rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .bece-submit-btn:hover {
+        background: #0e7490;
+        color: #fff;
+    }
+
+    .bece-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border: 1px solid #dbe1e8;
+        border-radius: 9px;
+        color: #475569;
+        font-size: .87rem;
+        font-weight: 650;
+        text-decoration: none;
+        background: white;
+    }
+
+    .bece-cancel-btn:hover {
+        background: #f8fafc;
+        color: #111827;
+    }
+
+    .bece-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    @media (max-width: 575.98px) {
+        .bece-form-hero {
+            padding: 21px 18px;
+            border-radius: 14px;
+        }
+
+        .bece-form-hero h2 {
+            font-size: 1.18rem;
+        }
+
+        .bece-form-panel-header {
+            padding: 17px;
+        }
+
+        .bece-form-panel-body {
+            padding: 19px 16px;
+        }
+
+        .bece-form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .bece-submit-btn,
+        .bece-cancel-btn {
+            width: 100%;
+            min-height: 45px;
+        }
+    }
+</style>
+
+<div class="container-fluid px-0 bece-form-page">
+
+    <a href="{{ url_for('bece.dashboard') }}" class="bece-back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to BECE Management
+    </a>
+
+    <div class="bece-form-hero">
+        <div class="d-flex align-items-start gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width: 48px; height: 48px; background: rgba(255,255,255,.15); font-size: 1.35rem;">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+
+            <div>
+                <h2>Create BECE Batch</h2>
+                <p>
+                    Set up a new examination-year batch and link it to
+                    the academic year in which the candidates were in JHS 3.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bece-form-panel">
+
+        <div class="bece-form-panel-header">
+            <h5>Batch Information</h5>
+            <p>Enter the details below to create a new BECE batch.</p>
+        </div>
+
+        <div class="bece-form-panel-body">
+
+            <form method="POST"
+                  action="{{ url_for('bece.create_batch') }}">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label for="batch_year" class="bece-form-label">
+                            BECE Examination Year
+                            <span class="bece-required">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            class="bece-input"
+                            id="batch_year"
+                            name="batch_year"
+                            min="2000"
+                            max="2100"
+                            value="{{ request.form.get('batch_year', current_year) }}"
+                            placeholder="e.g. {{ current_year }}"
+                            required
+                        >
+
+                        <span class="bece-field-hint">
+                            Enter the calendar year in which the students
+                            will sit for the BECE.
+                        </span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="academic_year_id" class="bece-form-label">
+                            Academic Year
+                            <span class="bece-required">*</span>
+                        </label>
+
+                        <select
+                            class="bece-select"
+                            id="academic_year_id"
+                            name="academic_year_id"
+                            required
+                        >
+                            <option value="">Select academic year</option>
+
+                            {% for year in academic_years %}
+                                <option
+                                    value="{{ year.id }}"
+                                    {% if request.form.get('academic_year_id', '')|string == year.id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ year.name }}
+                                    {% if year.is_active %}
+                                        (Current)
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <span class="bece-field-hint">
+                            Select the academic year during which the
+                            candidates were enrolled in JHS 3.
+                        </span>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="description" class="bece-form-label">
+                            Description
+                            <span class="text-muted fw-normal">(Optional)</span>
+                        </label>
+
+                        <textarea
+                            class="bece-input bece-textarea"
+                            id="description"
+                            name="description"
+                            maxlength="255"
+                            placeholder="Add any additional information about this BECE batch..."
+                        >{{ request.form.get('description', '') }}</textarea>
+
+                        <span class="bece-field-hint">
+                            Maximum 255 characters.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="bece-form-divider"></div>
+
+                <div class="bece-info-note">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <div>
+                        <strong>Important:</strong>
+                        The academic year determines which JHS 3 students
+                        can be selected for this batch. Students will be
+                        added in the next step. Creating a batch does not
+                        automatically add students.
+                    </div>
+                </div>
+
+                <div class="bece-form-actions">
+                    <a href="{{ url_for('bece.dashboard') }}"
+                       class="bece-cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="bece-submit-btn">
+                        <i class="bi bi-check-circle"></i>
+                        Create BECE Batch
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

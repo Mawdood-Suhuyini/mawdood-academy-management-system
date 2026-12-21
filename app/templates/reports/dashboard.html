@@ -1,0 +1,428 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports Management | Mawdood Academy{% endblock %}
+{% block page_heading %}Reports Management{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+
+    {% if report_type and summary_ready %}
+
+        <!-- GENERATED REPORT LIST -->
+
+        <div class="page-actions">
+            <div class="reports-intro">
+                <h2>Generated Student Reports</h2>
+                <p>Review student performance for the selected report category.</p>
+            </div>
+
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <a href="{{ url_for('reports.index',
+                    academic_year_id=selected_year.id,
+                    term_id=selected_term.id,
+                    class_section_id=selected_section.id) }}"
+                   class="btn-back">
+                    <i class="bi bi-arrow-left"></i>
+                    Back
+                </a>
+
+                {% if report_rows %}
+                    <a href="{{ url_for(
+                        'reports.batch_report_cards',
+                        academic_year_id=selected_year.id,
+                        term_id=selected_term.id,
+                        class_section_id=selected_section.id,
+                        report_type=report_type
+                    ) }}"
+                       class="btn-print-all">
+                        <i class="bi bi-printer"></i>
+                        Print All Report Cards
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="report-info">
+            <strong>Academic Year:</strong> {{ selected_year.name }}
+            &nbsp; | &nbsp;
+            <strong>Term:</strong> {{ selected_term.name }}
+            &nbsp; | &nbsp;
+            <strong>Class:</strong>
+            {{ selected_section.school_class.name }} - {{ selected_section.name }}
+
+            <br>
+
+            <strong>Report Category:</strong>
+            {% if report_type == 'examination_only' %}
+                Examination Only
+            {% elif report_type == 'assessment_examination' %}
+                Assessment + Examination
+            {% elif report_type == 'three_term_summary' %}
+                Three-Term Summary
+            {% endif %}
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span>Total Students</span>
+                <strong>{{ report_rows|length }}</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Complete Results</span>
+                <strong>{{ report_rows|length - missing_students }}</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Incomplete Results</span>
+                <strong>{{ missing_students }}</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-heading">
+                <h3>
+                    <i class="bi bi-people me-2 text-info"></i>
+                    Student Performance
+                </h3>
+                <span>{{ report_rows|length }} student(s)</span>
+            </div>
+
+            {% if report_rows %}
+                <div class="table-responsive">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Total Marks</th>
+                                <th>Position</th>
+                                <th>Result Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in report_rows %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+
+                                    <td>
+                                        <span class="student-name">
+                                            {{ row.student.first_name }}
+                                            {% if row.student.middle_name %}
+                                                {{ row.student.middle_name }}
+                                            {% endif %}
+                                            {{ row.student.last_name }}
+                                        </span>
+                                        <span class="student-id">
+                                            {{ row.student.student_id }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if row.total_marks is not none %}
+                                            {{ "%.2f"|format(row.total_marks) }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if row.position %}
+                                            <span class="position-badge">
+                                                {{ row.position }}{% if row.position == 1 %}st{% elif row.position == 2 %}nd{% elif row.position == 3 %}rd{% else %}th{% endif %}
+                                            </span>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if row.complete %}
+                                            <span class="complete-badge">Complete</span>
+                                        {% else %}
+                                            <span class="incomplete-badge">Incomplete</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a href="{{ url_for(
+                                            'reports.student_report_card',
+                                            student_id=row.student.id,
+                                            academic_year_id=selected_year.id,
+                                            term_id=selected_term.id,
+                                            class_section_id=selected_section.id,
+                                            report_type=report_type
+                                        ) }}"
+                                           class="btn-print-report">
+                                            <i class="bi bi-printer"></i>
+                                            Print
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="6" class="subject-details">
+                                        <div class="table-responsive">
+                                            <table class="subject-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Subject</th>
+
+                                                        {% if report_type == 'three_term_summary' %}
+                                                            <th>First Term</th>
+                                                            <th>Second Term</th>
+                                                            <th>Third Term</th>
+                                                            <th>Average</th>
+                                                        {% elif report_type == 'examination_only' %}
+                                                            <th>Examination Mark</th>
+                                                            <th>Grade</th>
+                                                            <th>Remark</th>
+                                                        {% else %}
+                                                            <th>Assessment</th>
+                                                            <th>Examination</th>
+                                                            <th>Total</th>
+                                                            <th>Grade</th>
+                                                            <th>Remark</th>
+                                                        {% endif %}
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    {% for subject in row.subjects %}
+                                                        <tr>
+                                                            <td>{{ subject.subject }}</td>
+
+                                                            {% if report_type == 'three_term_summary' %}
+                                                                {% for mark in subject.term_marks %}
+                                                                    <td>
+                                                                        {{ "%.2f"|format(mark) if mark is not none else '—' }}
+                                                                    </td>
+                                                                {% endfor %}
+
+                                                                <td>
+                                                                    {{ "%.2f"|format(subject.total) if subject.total is not none else '—' }}
+                                                                </td>
+
+                                                            {% elif report_type == 'examination_only' %}
+                                                                <td>
+                                                                    {{ "%.2f"|format(subject.examination) if subject.examination is not none else '—' }}
+                                                                </td>
+                                                                <td>{{ subject.grade or '—' }}</td>
+                                                                <td>{{ subject.remark or '—' }}</td>
+
+                                                            {% else %}
+                                                                <td>
+                                                                    {{ "%.2f"|format(subject.assessment) if subject.assessment is not none else '—' }}
+                                                                </td>
+                                                                <td>
+                                                                    {{ "%.2f"|format(subject.examination) if subject.examination is not none else '—' }}
+                                                                </td>
+                                                                <td>
+                                                                    {{ "%.2f"|format(subject.total) if subject.total is not none else '—' }}
+                                                                </td>
+                                                                <td>{{ subject.grade or '—' }}</td>
+                                                                <td>{{ subject.remark or '—' }}</td>
+                                                            {% endif %}
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-person-x"></i>
+                    <strong class="d-block text-dark mb-2">No students found</strong>
+                    No students are enrolled in this class section for the selected period.
+                </div>
+            {% endif %}
+        </div>
+
+
+    {% else %}
+
+        <!-- REPORTS MANAGEMENT LANDING PAGE -->
+
+        <div class="reports-intro">
+            <h2>Student Academic Reports</h2>
+            <p>
+                Generate student academic reports for the selected academic
+                year, term and class section.
+            </p>
+        </div>
+
+        <div class="filter-card">
+            <div class="section-title">
+                <i class="bi bi-funnel me-2 text-info"></i>
+                Select Report Details
+            </div>
+
+            <form method="GET" action="{{ url_for('reports.index') }}">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Academic Year</label>
+                        <select name="academic_year_id" class="form-select" required>
+                            <option value="">Select academic year</option>
+                            {% for year in academic_years %}
+                                <option value="{{ year.id }}"
+                                    {% if selected_year and selected_year.id == year.id %}selected{% endif %}>
+                                    {{ year.name }}
+                                    {% if year.is_active %}(Current){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Term</label>
+                        <select name="term_id" class="form-select" required>
+                            <option value="">Select term</option>
+                            {% for term in terms %}
+                                <option value="{{ term.id }}"
+                                    {% if selected_term and selected_term.id == term.id %}selected{% endif %}>
+                                    {{ term.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Class / Section</label>
+                        <select name="class_section_id" class="form-select" required>
+                            <option value="">Select class section</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}"
+                                    {% if selected_section and selected_section.id == section.id %}selected{% endif %}>
+                                    {{ section.school_class.name }} - {{ section.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-check2-circle me-2"></i>
+                            Apply Selection
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <div class="report-section-heading">
+            <h3>Available Report Categories</h3>
+            <span>Choose the type of report to generate</span>
+        </div>
+
+        {% if selected_year and selected_term and selected_section %}
+
+            <div class="selection-notice">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>Selected:</strong>
+                {{ selected_year.name }} |
+                {{ selected_term.name }} |
+                {{ selected_section.school_class.name }} - {{ selected_section.name }}
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                        <h4>Examination Only</h4>
+                        <p>
+                            Generate student reports using examination marks,
+                            grades, remarks, total marks, class positions and attendance.
+                        </p>
+                        <a href="{{ url_for('reports.index',
+                            academic_year_id=selected_year.id,
+                            term_id=selected_term.id,
+                            class_section_id=selected_section.id,
+                            report_type='examination_only') }}"
+                           class="report-action">
+                            <span>Open Report</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                        <h4>Assessment + Examination</h4>
+                        <p>
+                            Generate reports combining assessment out of 40 marks
+                            and examination out of 60 marks, with total, grade and position.
+                        </p>
+                        <a href="{{ url_for('reports.index',
+                            academic_year_id=selected_year.id,
+                            term_id=selected_term.id,
+                            class_section_id=selected_section.id,
+                            report_type='assessment_examination') }}"
+                           class="report-action">
+                            <span>Open Report</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+                        <h4>Three-Term Summary</h4>
+                        <p>
+                            Generate an academic year summary showing examination
+                            performance across all three terms and overall averages.
+                        </p>
+                        <a href="{{ url_for('reports.index',
+                            academic_year_id=selected_year.id,
+                            term_id=selected_term.id,
+                            class_section_id=selected_section.id,
+                            report_type='three_term_summary') }}"
+                           class="report-action">
+                            <span>Open Report</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-selection">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                <strong class="d-block text-dark mb-2">
+                    Select your report details
+                </strong>
+                Choose an academic year, term and class section, then click
+                Apply Selection to continue.
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

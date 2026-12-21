@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block title %}School Holidays | Mawdood Academy{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holidays.css') }}">
+{% endblock %}
+
+{% block page_heading %}
+<div class="holiday-page-heading">
+    <div>
+        <div class="holiday-eyebrow">
+            <i class="bi bi-calendar-event"></i> SCHOOL CALENDAR
+        </div>
+        <h2>School Holidays</h2>
+        <p>Manage holidays and school closure periods.</p>
+    </div>
+
+    <a href="{{ url_for('holidays.create') }}" class="holiday-primary-btn">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Holiday</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="holiday-overview-card">
+    <div class="holiday-overview-icon">
+        <i class="bi bi-calendar2-week"></i>
+    </div>
+    <div>
+        <span>Total Holiday Records</span>
+        <h3>{{ holidays|length }}</h3>
+    </div>
+    <div class="holiday-overview-description">
+        School holiday records across academic years
+    </div>
+</div>
+
+<div class="holiday-list-card">
+    <div class="holiday-list-header">
+        <div>
+            <h5>Holiday Records</h5>
+            <p>View and manage registered school holidays.</p>
+        </div>
+        <span class="holiday-record-count">{{ holidays|length }} records</span>
+    </div>
+
+    {% if holidays %}
+    <div class="table-responsive">
+        <table class="table holiday-table align-middle">
+            <thead>
+                <tr>
+                    <th>HOLIDAY</th>
+                    <th>ACADEMIC YEAR</th>
+                    <th>START DATE</th>
+                    <th>END DATE</th>
+                    <th>DURATION</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for holiday in holidays %}
+                {% set duration = (holiday.end_date - holiday.start_date).days + 1 %}
+                <tr>
+                    <td>
+                        <div class="holiday-name-cell">
+                            <div class="holiday-row-icon">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div>
+                                <strong>{{ holiday.name }}</strong>
+                                {% if holiday.description %}
+                                <small>{{ holiday.description }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="holiday-year-label">
+                            {{ holiday.academic_year.name }}
+                        </span>
+                    </td>
+
+                    <td>{{ holiday.start_date.strftime('%d %b %Y') }}</td>
+                    <td>{{ holiday.end_date.strftime('%d %b %Y') }}</td>
+
+                    <td>
+                        <span class="holiday-duration">
+                            {{ duration }} day{% if duration != 1 %}s{% endif %}
+                        </span>
+                    </td>
+
+                    <td class="text-end">
+                        <div class="holiday-actions">
+                            <a
+                                href="{{ url_for('holidays.edit', holiday_id=holiday.id) }}"
+                                class="holiday-action-edit"
+                                title="Edit holiday"
+                                aria-label="Edit {{ holiday.name }}"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('holidays.delete', holiday_id=holiday.id) }}"
+                                onsubmit="return confirm('Delete {{ holiday.name|e }}? This will not delete existing attendance records.');"
+                            >
+                                {{ form.hidden_tag() }}
+                                <button
+                                    type="submit"
+                                    class="holiday-action-delete"
+                                    title="Delete holiday"
+                                    aria-label="Delete {{ holiday.name }}"
+                                >
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="holiday-empty-state">
+        <div class="holiday-empty-icon">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+        <h5>No Holidays Yet</h5>
+        <p>You haven't registered any school holidays. Add your first holiday to get started.</p>
+        <a href="{{ url_for('holidays.create') }}" class="holiday-primary-btn">
+            <i class="bi bi-plus-lg"></i> Add First Holiday
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

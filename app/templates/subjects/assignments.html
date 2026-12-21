@@ -1,0 +1,763 @@
+
+{% extends "base.html" %}
+
+{% block title %}Teacher Assignments | Mawdood Academy{% endblock %}
+
+{% block styles %}
+<style>
+    .assignment-page {
+        --assignment-primary: #0e7490;
+        --assignment-dark: #1e293b;
+        --assignment-muted: #64748b;
+        --assignment-border: #e5e7eb;
+    }
+
+    .assignment-page .page-description {
+        color: var(--assignment-muted);
+        font-size: 0.9rem;
+    }
+
+    /* Academic year filter */
+
+    .assignment-page .filter-card {
+        background: #fff;
+        border: 1px solid var(--assignment-border);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .assignment-page .filter-label {
+        display: block;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .assignment-page .form-select {
+        min-height: 43px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: var(--assignment-dark);
+        font-size: 0.87rem;
+        box-shadow: none;
+    }
+
+    .assignment-page .form-select:focus {
+        border-color: #67a9b8;
+        box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.1);
+    }
+
+    .assignment-page .btn-view {
+        min-height: 43px;
+        width: 100%;
+        background: var(--assignment-primary);
+        color: #fff;
+        border: 1px solid var(--assignment-primary);
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .assignment-page .btn-view:hover {
+        background: #155e75;
+        color: #fff;
+    }
+
+    /* Assignment action cards */
+
+    .assignment-page .action-card {
+        display: block;
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--assignment-border);
+        border-radius: 14px;
+        text-decoration: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .assignment-page .action-card:hover {
+        border-color: #94b7c0;
+        background: #fcfefe;
+    }
+
+    .assignment-page .action-card-body {
+        padding: 22px;
+    }
+
+    .assignment-page .action-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.3rem;
+        margin-bottom: 17px;
+    }
+
+    .assignment-page .class-teacher-icon {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    .assignment-page .subject-teacher-icon {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .assignment-page .action-title {
+        color: var(--assignment-dark);
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .assignment-page .action-description {
+        color: var(--assignment-muted);
+        font-size: 0.83rem;
+        margin-bottom: 15px;
+    }
+
+    .assignment-page .action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--assignment-primary);
+        font-size: 0.79rem;
+        font-weight: 650;
+    }
+
+    /* Assignment sections */
+
+    .assignment-page .section-card {
+        background: #fff;
+        border: 1px solid var(--assignment-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .assignment-page .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 19px 22px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .assignment-page .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .assignment-page .section-heading-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .assignment-page .section-title {
+        color: var(--assignment-dark);
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0 0 3px;
+    }
+
+    .assignment-page .section-subtitle {
+        color: var(--assignment-muted);
+        font-size: 0.76rem;
+        margin: 0;
+    }
+
+    .assignment-page .count-badge {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 20px;
+        padding: 6px 10px;
+        font-size: 0.72rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    /* Tables */
+
+    .assignment-page .table-wrapper {
+        padding: 0 21px 10px;
+    }
+
+    .assignment-page .assignment-table {
+        width: 100%;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .assignment-page .assignment-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--assignment-border);
+        white-space: nowrap;
+    }
+
+    .assignment-page .assignment-table tbody td {
+        color: #475569;
+        font-size: 0.83rem;
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .assignment-page .assignment-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .assignment-page .assignment-table tbody tr:hover {
+        background: #fafcfd;
+    }
+
+    .assignment-page .class-label {
+        color: var(--assignment-dark);
+        font-weight: 650;
+    }
+
+    .assignment-page .teacher-cell {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--assignment-dark);
+        font-weight: 600;
+    }
+
+    .assignment-page .teacher-avatar {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .assignment-page .subject-label {
+        color: #475569;
+        font-weight: 550;
+    }
+
+    /* Mobile assignment cards */
+
+    .assignment-page .mobile-assignment-list {
+        display: none;
+        padding: 14px;
+    }
+
+    .assignment-page .mobile-assignment-card {
+        padding: 14px;
+        border: 1px solid var(--assignment-border);
+        border-radius: 11px;
+        margin-bottom: 10px;
+    }
+
+    .assignment-page .mobile-assignment-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .assignment-page .mobile-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        font-size: 0.8rem;
+    }
+
+    .assignment-page .mobile-detail-label {
+        color: var(--assignment-muted);
+    }
+
+    .assignment-page .mobile-detail-value {
+        color: var(--assignment-dark);
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .assignment-page .mobile-teacher {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Empty states */
+
+    .assignment-page .empty-state {
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .assignment-page .empty-icon {
+        width: 51px;
+        height: 51px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 13px;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 14px;
+        font-size: 1.4rem;
+    }
+
+    .assignment-page .empty-state h6 {
+        color: var(--assignment-dark);
+        font-weight: 700;
+        font-size: 0.88rem;
+        margin-bottom: 5px;
+    }
+
+    .assignment-page .empty-state p {
+        color: var(--assignment-muted);
+        font-size: 0.8rem;
+        margin: 0;
+    }
+
+    /* Navigation */
+
+    .assignment-page .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #475569;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 9px 13px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+
+    .assignment-page .back-link:hover {
+        background: #f1f5f9;
+        color: var(--assignment-dark);
+    }
+
+    .assignment-page .no-year-card {
+        background: #fff;
+        border: 1px solid var(--assignment-border);
+        border-radius: 14px;
+        padding: 45px 20px;
+        text-align: center;
+    }
+
+    .assignment-page .btn-academic {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--assignment-primary);
+        color: #fff;
+        border: 1px solid var(--assignment-primary);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 0.81rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .assignment-page .btn-academic:hover {
+        background: #155e75;
+        color: #fff;
+    }
+
+    @media (max-width: 767.98px) {
+        .assignment-page .filter-card {
+            padding: 16px;
+        }
+
+        .assignment-page .section-header {
+            padding: 16px;
+        }
+
+        .assignment-page .table-wrapper {
+            display: none;
+        }
+
+        .assignment-page .mobile-assignment-list {
+            display: block;
+        }
+
+        .assignment-page .action-card-body {
+            padding: 19px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .assignment-page .page-description {
+            font-size: 0.82rem;
+        }
+
+        .assignment-page .section-subtitle {
+            font-size: 0.72rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_heading %}
+<div>
+    <h4 class="fw-bold mb-1">Teacher Assignments</h4>
+    <p class="page-description mb-0">
+        Manage class teachers and subject teachers.
+    </p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="assignment-page">
+
+    <!-- Academic Year Filter -->
+    <div class="filter-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+
+            <div class="col-12 col-md-8">
+                <label for="academic_year_id" class="filter-label">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Academic Year
+                </label>
+
+                <select name="academic_year_id"
+                        id="academic_year_id"
+                        class="form-select"
+                        required>
+                    {% for year in academic_years %}
+                    <option value="{{ year.id }}"
+                        {% if selected_year and selected_year.id == year.id %}selected{% endif %}>
+                        {{ year.name }}{% if year.is_active %} (Active){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <button class="btn btn-view" type="submit">
+                    <i class="bi bi-funnel me-1"></i>
+                    View Assignments
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    {% if selected_year %}
+
+    <!-- Assignment Actions -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('subjects.assign_class_teacher') }}"
+               class="action-card">
+                <div class="action-card-body">
+
+                    <div class="action-icon class-teacher-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                    <h5 class="action-title">Assign Class Teacher</h5>
+
+                    <p class="action-description">
+                        Select a teacher responsible for a class section.
+                    </p>
+
+                    <span class="action-link">
+                        Manage Class Teacher
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('subjects.assign_subject_teacher') }}"
+               class="action-card">
+                <div class="action-card-body">
+
+                    <div class="action-icon subject-teacher-icon">
+                        <i class="bi bi-journal-bookmark"></i>
+                    </div>
+
+                    <h5 class="action-title">Assign Subject Teacher</h5>
+
+                    <p class="action-description">
+                        Assign teachers to subjects in individual sections.
+                    </p>
+
+                    <span class="action-link">
+                        Manage Subject Teacher
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Class Teacher Assignments -->
+    <div class="section-card mb-4">
+
+        <div class="section-header">
+            <div class="section-heading">
+                <div class="section-heading-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div>
+                    <h5 class="section-title">Class Teacher Assignments</h5>
+                    <p class="section-subtitle">
+                        Teachers responsible for individual class sections.
+                    </p>
+                </div>
+            </div>
+
+            <span class="count-badge">
+                {{ class_assignments|length }} Assignments
+            </span>
+        </div>
+
+        {% if class_assignments %}
+
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table assignment-table">
+                    <thead>
+                        <tr>
+                            <th>Class Section</th>
+                            <th>Assigned Teacher</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in class_assignments %}
+                        <tr>
+                            <td>
+                                <span class="class-label">
+                                    {{ item.class_section.school_class.name }}{{ item.class_section.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="teacher-cell">
+                                    <span class="teacher-avatar">
+                                        {{ item.teacher.full_name[:1]|upper }}
+                                    </span>
+                                    {{ item.teacher.full_name }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mobile-assignment-list">
+            {% for item in class_assignments %}
+            <div class="mobile-assignment-card">
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Class Section</span>
+                    <span class="mobile-detail-value">
+                        {{ item.class_section.school_class.name }}{{ item.class_section.name }}
+                    </span>
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Class Teacher</span>
+                    <span class="mobile-detail-value mobile-teacher">
+                        <span class="teacher-avatar">
+                            {{ item.teacher.full_name[:1]|upper }}
+                        </span>
+                        {{ item.teacher.full_name }}
+                    </span>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-person-x"></i>
+            </div>
+            <h6>No Class Teacher Assignments</h6>
+            <p>
+                No class teacher assignments have been made for this academic year.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Subject Teacher Assignments -->
+    <div class="section-card">
+
+        <div class="section-header">
+            <div class="section-heading">
+                <div class="section-heading-icon">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
+
+                <div>
+                    <h5 class="section-title">Subject Teacher Assignments</h5>
+                    <p class="section-subtitle">
+                        Teachers responsible for individual subjects.
+                    </p>
+                </div>
+            </div>
+
+            <span class="count-badge">
+                {{ subject_assignments|length }} Assignments
+            </span>
+        </div>
+
+        {% if subject_assignments %}
+
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table assignment-table">
+                    <thead>
+                        <tr>
+                            <th>Class Section</th>
+                            <th>Subject</th>
+                            <th>Assigned Teacher</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in subject_assignments %}
+                        <tr>
+                            <td>
+                                <span class="class-label">
+                                    {{ item.class_section.school_class.name }}{{ item.class_section.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="subject-label">
+                                    {{ item.class_subject.subject.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="teacher-cell">
+                                    <span class="teacher-avatar">
+                                        {{ item.teacher.full_name[:1]|upper }}
+                                    </span>
+                                    {{ item.teacher.full_name }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mobile-assignment-list">
+            {% for item in subject_assignments %}
+            <div class="mobile-assignment-card">
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Class Section</span>
+                    <span class="mobile-detail-value">
+                        {{ item.class_section.school_class.name }}{{ item.class_section.name }}
+                    </span>
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Subject</span>
+                    <span class="mobile-detail-value">
+                        {{ item.class_subject.subject.name }}
+                    </span>
+                </div>
+
+                <div class="mobile-detail">
+                    <span class="mobile-detail-label">Subject Teacher</span>
+                    <span class="mobile-detail-value mobile-teacher">
+                        <span class="teacher-avatar">
+                            {{ item.teacher.full_name[:1]|upper }}
+                        </span>
+                        {{ item.teacher.full_name }}
+                    </span>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-journal-x"></i>
+            </div>
+            <h6>No Subject Teacher Assignments</h6>
+            <p>
+                No subject teacher assignments have been made for this academic year.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="no-year-card">
+        <div class="empty-icon">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+
+        <h5 class="fw-bold mb-2">No Academic Year Found</h5>
+
+        <p class="text-muted small mb-3">
+            Create an academic year before making teacher assignments.
+        </p>
+
+        <a href="{{ url_for('academic.index') }}" class="btn-academic">
+            <i class="bi bi-calendar3"></i>
+            Academic Management
+        </a>
+    </div>
+
+    {% endif %}
+
+    <!-- Back Navigation -->
+    <div class="mt-4">
+        <a href="{{ url_for('subjects.index') }}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Subjects
+        </a>
+    </div>
+
+</div>
+{% endblock %}

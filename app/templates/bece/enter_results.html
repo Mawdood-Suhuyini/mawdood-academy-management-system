@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block title %}BECE Results | Mawdood Academy{% endblock %}
+
+{% block page_heading %}BECE Results Entry{% endblock %}
+
+{% block content %}
+
+<style>
+    .bece-results {
+        color: #111827;
+    }
+
+    .bece-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: .85rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+    .bece-back:hover {
+        color: #0891b2;
+    }
+
+    .bece-hero {
+        padding: 23px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #0e7490, #0891b2);
+        color: white;
+        margin-bottom: 22px;
+    }
+
+    .bece-hero h2 {
+        font-size: 1.35rem;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .bece-hero p {
+        color: #cffafe;
+        font-size: .84rem;
+        margin: 0;
+    }
+
+    .bece-candidate-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 17px;
+        margin-bottom: 22px;
+    }
+
+    .bece-avatar {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        border-radius: 13px;
+        background: #ecfeff;
+        color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .95rem;
+        font-weight: 750;
+    }
+
+    .bece-candidate-name {
+        font-size: .98rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .bece-candidate-meta {
+        color: #64748b;
+        font-size: .78rem;
+    }
+
+    .bece-aggregate {
+        background: #ecfeff;
+        border: 1px solid #a5f3fc;
+        border-radius: 12px;
+        padding: 13px 16px;
+        text-align: center;
+        min-width: 125px;
+    }
+
+    .bece-aggregate-label {
+        color: #0e7490;
+        font-size: .73rem;
+        font-weight: 650;
+        margin-bottom: 3px;
+    }
+
+    .bece-aggregate-value {
+        color: #155e75;
+        font-size: 1.45rem;
+        font-weight: 800;
+    }
+
+    .bece-panel {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 15px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .bece-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bece-panel-header h5 {
+        font-size: .96rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .bece-panel-header p {
+        color: #64748b;
+        font-size: .78rem;
+        margin: 0;
+    }
+
+    .bece-section-tag {
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: .7rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .bece-section-tag.core {
+        background: #ecfeff;
+        color: #0e7490;
+    }
+
+    .bece-section-tag.optional {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .bece-panel-body {
+        padding: 19px 20px;
+    }
+
+    .bece-subject-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 150px;
+        align-items: center;
+        gap: 15px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .bece-subject-row:first-child {
+        padding-top: 0;
+    }
+
+    .bece-subject-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .bece-subject-name {
+        font-size: .86rem;
+        font-weight: 700;
+    }
+
+    .bece-subject-hint {
+        color: #94a3b8;
+        font-size: .73rem;
+        margin-top: 3px;
+    }
+
+    .bece-grade-select {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 11px;
+        border: 1px solid #dbe2ea;
+        border-radius: 9px;
+        background: white;
+        color: #111827;
+        font-size: .84rem;
+        outline: none;
+    }
+
+    .bece-grade-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8,145,178,.1);
+    }
+
+    .bece-grade-select.has-grade {
+        border-color: #67e8f9;
+        background: #f0fdff;
+        font-weight: 700;
+    }
+
+    .bece-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: .79rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .bece-info i {
+        color: #0891b2;
+        font-size: 1rem;
+        margin-top: 2px;
+    }
+
+    .bece-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 18px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .bece-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 9px;
+        font-size: .83rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .bece-btn-primary {
+        background: #0891b2;
+        color: white;
+    }
+
+    .bece-btn-primary:hover {
+        background: #0e7490;
+        color: white;
+    }
+
+    .bece-btn-light {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .bece-btn-light:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    @media (max-width: 575.98px) {
+        .bece-hero {
+            padding: 19px 16px;
+        }
+
+        .bece-hero h2 {
+            font-size: 1.2rem;
+        }
+
+        .bece-candidate-card {
+            padding: 14px;
+        }
+
+        .bece-candidate-card .d-flex {
+            flex-wrap: wrap;
+        }
+
+        .bece-aggregate {
+            width: 100%;
+            text-align: left;
+        }
+
+        .bece-panel-header {
+            padding: 15px;
+        }
+
+        .bece-panel-body {
+            padding: 15px;
+        }
+
+        .bece-subject-row {
+            grid-template-columns: minmax(0, 1fr) 105px;
+            gap: 9px;
+        }
+
+        .bece-subject-name {
+            font-size: .81rem;
+        }
+
+        .bece-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .bece-actions .bece-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid px-0 bece-results">
+
+    <a href="{{ url_for('bece.view_batch', batch_id=batch.id) }}"
+       class="bece-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to BECE Batch
+    </a>
+
+    <div class="bece-hero">
+        <div class="small text-uppercase fw-semibold mb-2"
+             style="letter-spacing: .08em; color: #cffafe;">
+            Official Examination Records
+        </div>
+
+        <h2>BECE Results Entry</h2>
+
+        <p>
+            Enter the official subject grades for this candidate.
+        </p>
+    </div>
+
+    <div class="bece-candidate-card">
+
+        <div class="d-flex align-items-center justify-content-between gap-3">
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="bece-avatar">
+                    {{ candidate.student.first_name[:1]|upper }}{{ candidate.student.last_name[:1]|upper }}
+                </div>
+
+                <div>
+                    <div class="bece-candidate-name">
+                        {{ candidate.student.first_name }}
+                        {{ candidate.student.last_name }}
+                    </div>
+
+                    <div class="bece-candidate-meta">
+                        Student ID: {{ candidate.student.student_id }}
+                    </div>
+
+                    <div class="bece-candidate-meta mt-1">
+                        BECE {{ batch.batch_year }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bece-aggregate">
+                <div class="bece-aggregate-label">Current Aggregate</div>
+
+                <div class="bece-aggregate-value">
+                    {% if candidate.aggregate is not none %}
+                        {{ candidate.aggregate }}
+                    {% else %}
+                        --
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="bece-info">
+        <i class="bi bi-info-circle-fill"></i>
+
+        <div>
+            Enter grades from <strong>1 to 9</strong>. Lower grades are better.
+            The system identifies English Language, Mathematics, Integrated
+            Science and Social Studies automatically. All four core subjects
+            and at least two optional subjects need grades. The system
+            automatically selects the two best optional grades (lowest grade
+            numbers); other optional grades do not affect the aggregate.
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('bece.enter_results', batch_id=batch.id, candidate_id=candidate.id) }}">
+
+        {{ form.hidden_tag() }}
+
+        <div class="bece-panel">
+
+            <div class="bece-panel-header">
+                <div>
+                    <h5>Core Subjects</h5>
+                    <p>All four core subjects are compulsory.</p>
+                </div>
+
+                <span class="bece-section-tag core">
+                    4 CORE SUBJECTS
+                </span>
+            </div>
+
+            <div class="bece-panel-body">
+
+                {% for subject in core_subjects %}
+
+                    {% set existing = results_by_subject.get(subject.id) %}
+
+                    <div class="bece-subject-row">
+
+                        <div>
+                            <div class="bece-subject-name">
+                                {{ subject.name }}
+                            </div>
+
+                            <div class="bece-subject-hint">
+                                Compulsory core subject
+                            </div>
+                        </div>
+
+                        <select name="grade_{{ subject.id }}"
+                                class="bece-grade-select grade-select {% if existing %}has-grade{% endif %}">
+
+                            <option value="">Select grade</option>
+
+                            {% for grade in range(1, 10) %}
+                                <option value="{{ grade }}"
+                                    {% if existing and existing.grade == grade|string %}selected{% endif %}>
+                                    Grade {{ grade }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="bece-panel">
+
+            <div class="bece-panel-header">
+                <div>
+                    <h5>Optional Subjects</h5>
+                    <p>All remaining JHS 3 subjects are treated as optional. The two best grades are used.</p>
+                </div>
+
+                <span class="bece-section-tag optional">
+                    OPTIONAL
+                </span>
+            </div>
+
+            <div class="bece-panel-body">
+
+                {% for subject in optional_subjects %}
+
+                    {% set existing = results_by_subject.get(subject.id) %}
+
+                    <div class="bece-subject-row">
+
+                        <div>
+                            <div class="bece-subject-name">
+                                {{ subject.name }}
+                            </div>
+
+                            <div class="bece-subject-hint">
+                                Optional subject
+                            </div>
+                        </div>
+
+                        <select name="grade_{{ subject.id }}"
+                                class="bece-grade-select grade-select {% if existing %}has-grade{% endif %}">
+
+                            <option value="">Select grade</option>
+
+                            {% for grade in range(1, 10) %}
+                                <option value="{{ grade }}"
+                                    {% if existing and existing.grade == grade|string %}selected{% endif %}>
+                                    Grade {{ grade }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="bece-actions">
+
+            <a href="{{ url_for('bece.view_batch', batch_id=batch.id) }}"
+               class="bece-btn bece-btn-light">
+                <i class="bi bi-arrow-left"></i>
+                Back to Batch
+            </a>
+
+            <button type="submit" class="bece-btn bece-btn-primary">
+                <i class="bi bi-save"></i>
+                Save BECE Results
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".grade-select").forEach(function (select) {
+        function updateStyle() {
+            select.classList.toggle("has-grade", select.value !== "");
+        }
+
+        select.addEventListener("change", updateStyle);
+        updateStyle();
+    });
+});
+</script>
+
+{% endblock %}

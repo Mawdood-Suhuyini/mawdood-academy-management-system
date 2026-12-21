@@ -1,0 +1,1061 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Fee Register | Mawdood Academy{% endblock %}
+{% block page_heading %}Student Fee Register{% endblock %}
+
+{% block content %}
+
+<style>
+    .fee-page {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .fee-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .fee-heading h4 {
+        font-weight: 750;
+        letter-spacing: -0.5px;
+        margin-bottom: 5px;
+    }
+
+    .fee-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+        margin-bottom: 20px;
+    }
+
+    .fee-card-body {
+        padding: 22px;
+    }
+
+    .fee-section-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 17px;
+        color: #111827;
+    }
+
+    .fee-form-label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .fee-page .form-select,
+    .fee-page .form-control {
+        min-height: 43px;
+        border-color: #dfe3e8;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .fee-page .form-select:focus,
+    .fee-page .form-control:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.10);
+    }
+
+    .fee-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 22px;
+    }
+
+    .fee-summary h5 {
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .fee-amount {
+        font-size: 25px;
+        font-weight: 800;
+        color: #0891b2;
+    }
+
+    .fee-search {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .fee-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+    }
+
+    .fee-search input {
+        padding-left: 39px;
+        background: #f9fafb;
+    }
+
+    .fee-table {
+        margin-bottom: 0;
+    }
+
+    .fee-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 15px 13px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .fee-table tbody td {
+        padding: 15px 13px;
+        vertical-align: middle;
+        border-color: #f0f2f5;
+    }
+
+    .student-name {
+        color: #111827;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .student-id {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .fee-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .fee-status.paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .fee-status.unpaid {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .btn-mark-paid {
+        background: #059669;
+        color: #fff;
+        border: 1px solid #059669;
+        border-radius: 7px;
+        padding: 8px 13px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-mark-paid:hover {
+        background: #047857;
+        border-color: #047857;
+        color: #fff;
+    }
+
+    .paid-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #15803d;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .fee-empty {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .fee-empty-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: #f1f5f9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .fee-mobile-student {
+        display: none;
+    }
+
+    .fee-mobile-item {
+        padding: 17px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .fee-mobile-item:last-child {
+        border-bottom: 0;
+    }
+
+    .fee-mobile-item .student-name {
+        font-size: 14px;
+    }
+
+    .fee-mobile-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .fee-config-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .fee-config-header h6 {
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .fee-config-item {
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 17px;
+        height: 100%;
+        background: #fff;
+    }
+
+    .fee-config-item label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 9px;
+    }
+
+    .fee-config-input {
+        position: relative;
+    }
+
+    .fee-config-input span {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .fee-config-input input {
+        padding-left: 48px;
+    }
+
+    .fee-config-current {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 11px;
+        font-size: 12px;
+    }
+
+    .fee-config-current strong {
+        color: #0891b2;
+        font-size: 13px;
+    }
+
+    .fee-config-locked {
+        background: #f8fafc;
+    }
+
+    .fee-config-locked input {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .btn-save-fees {
+        background: #0891b2;
+        border: 1px solid #0891b2;
+        color: #fff;
+        border-radius: 8px;
+        padding: 11px 19px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .btn-save-fees:hover {
+        background: #0e7490;
+        border-color: #0e7490;
+        color: #fff;
+    }
+
+    .fee-info-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: #f0f9ff;
+        color: #075985;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 767.98px) {
+        .fee-card-body {
+            padding: 17px;
+        }
+
+        .fee-summary {
+            padding: 18px;
+        }
+
+        .fee-heading {
+            align-items: flex-start;
+        }
+
+        .fee-amount {
+            font-size: 23px;
+        }
+
+        .fee-search {
+            max-width: 100%;
+        }
+
+        .fee-desktop-table {
+            display: none;
+        }
+
+        .fee-mobile-student {
+            display: block;
+        }
+
+        .fee-config-item {
+            padding: 14px;
+        }
+
+        .btn-save-fees {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid px-0 fee-page">
+
+    <div class="fee-heading">
+        <div>
+            <h4>Student Fee Register</h4>
+            <p class="text-muted small mb-0">
+                Manage fee amounts and payment statuses for students in your assigned classes.
+            </p>
+        </div>
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-person-badge me-1"></i>
+            Teacher Access
+        </span>
+    </div>
+
+    <div class="fee-card">
+        <div class="fee-card-body">
+            <h6 class="fee-section-title">
+                <i class="bi bi-funnel text-info me-2"></i>
+                Select Fee Register
+            </h6>
+
+            <form method="GET" action="{{ url_for('fees.teacher_register') }}">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="fee-form-label">Academic Year</label>
+                        <select name="academic_year_id"
+                                class="form-select"
+                                required
+                                onchange="this.form.submit()">
+                            {% for year in academic_years %}
+                                <option value="{{ year.id }}"
+                                    {% if academic_year and academic_year.id == year.id %}selected{% endif %}>
+                                    {{ year.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="fee-form-label">Class / Section</label>
+                        <select name="class_section_id"
+                                class="form-select"
+                                onchange="this.form.submit()">
+                            <option value="">Select Class</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}"
+                                    {% if selected_section and selected_section.id == section.id %}selected{% endif %}>
+                                    {{ section.display_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="fee-form-label">Term</label>
+                        <select name="term_id"
+                                class="form-select"
+                                onchange="this.form.submit()">
+                            <option value="">Select Term</option>
+                            {% for term in terms %}
+                                <option value="{{ term.id }}"
+                                    {% if selected_term and selected_term.id == term.id %}selected{% endif %}>
+                                    {{ term.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="fee-form-label">Fee Category</label>
+                        <select name="category_id"
+                                class="form-select"
+                                onchange="this.form.submit()">
+                            <option value="">Select Fee Category</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}"
+                                    {% if selected_category and selected_category.id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_section and selected_term %}
+
+        <!-- Manage Class Fees -->
+
+        <div class="fee-card">
+            <div class="fee-card-body">
+
+                <div class="fee-config-header">
+                    <div>
+                        <h6 class="fee-section-title mb-1">
+                            <i class="bi bi-wallet2 text-info me-2"></i>
+                            Manage Class Fees
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            Configure the three fee categories for this class.
+                        </p>
+                    </div>
+
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        {{ selected_section.display_name }}
+                    </span>
+                </div>
+
+                <div class="fee-info-note mb-4">
+                    <i class="bi bi-info-circle-fill mt-1"></i>
+                    <div>
+                        These amounts apply to every stream under
+                        <strong>{{ selected_section.school_class.name }}</strong>.
+                        Once a fee structure has been created, its amount cannot
+                        be changed through this teacher form.
+                    </div>
+                </div>
+
+                {% set fee_check = namespace(all_configured=true) %}
+
+                {% for category in categories %}
+                    {% if category.id not in class_fee_structures %}
+                        {% set fee_check.all_configured = false %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if fee_check.all_configured %}
+
+                    <div class="alert alert-success border-0 mb-0">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill mt-1"></i>
+                            <div>
+                                <strong>All three fee categories are configured.</strong>
+                                <div class="small mt-1">
+                                    The fee amounts for this class, academic year
+                                    and term have already been saved.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        {% for category in categories %}
+                            {% set configured_fee = class_fee_structures.get(category.id) %}
+
+                            <div class="col-12 col-md-4">
+                                <div class="fee-config-item fee-config-locked">
+                                    <label>{{ category.name }}</label>
+
+                                    {% if configured_fee %}
+                                        <div class="fee-config-current">
+                                            <span class="text-muted">Configured amount</span>
+                                            <strong>
+                                                GH₵{{ "%.2f"|format(configured_fee.amount|float) }}
+                                            </strong>
+                                        </div>
+
+                                        <span class="badge bg-success-subtle text-success mt-2">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Configured
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning mt-2">
+                                            Not configured
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <form method="POST"
+                          action="{{ url_for('fees.teacher_create_structures') }}"
+                          id="feeStructureForm">
+
+                        {{ form.hidden_tag() }}
+
+                        <input type="hidden"
+                               name="academic_year_id"
+                               value="{{ academic_year.id }}">
+
+                        <input type="hidden"
+                               name="class_section_id"
+                               value="{{ selected_section.id }}">
+
+                        <input type="hidden"
+                               name="term_id"
+                               value="{{ selected_term.id }}">
+
+                        <div class="row g-3">
+
+                            {% for category in categories %}
+                                {% set configured_fee = class_fee_structures.get(category.id) %}
+
+                                <div class="col-12 col-md-4">
+                                    <div class="fee-config-item {% if configured_fee %}fee-config-locked{% endif %}">
+
+                                        <label for="amount_{{ category.id }}">
+                                            {{ category.name }}
+                                        </label>
+
+                                        <div class="fee-config-input">
+                                            <span>GH₵</span>
+
+                                            <input type="number"
+                                                   id="amount_{{ category.id }}"
+                                                   name="amount_{{ category.id }}"
+                                                   class="form-control"
+                                                   min="0"
+                                                   step="0.01"
+                                                   placeholder="0.00"
+                                                   value="{% if configured_fee %}{{ '%.2f'|format(configured_fee.amount|float) }}{% endif %}"
+                                                   {% if configured_fee %}readonly{% else %}required{% endif %}>
+                                        </div>
+
+                                        {% if configured_fee %}
+                                            <div class="fee-config-current">
+                                                <span class="text-muted">Already configured</span>
+                                                <span class="badge bg-success-subtle text-success">
+                                                    Saved
+                                                </span>
+                                            </div>
+                                        {% else %}
+                                            <div class="fee-config-current">
+                                                <span class="text-muted">
+                                                    Amount per student
+                                                </span>
+                                                <span class="text-muted">Not configured</span>
+                                            </div>
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Existing amounts will not be overwritten.
+                            </small>
+
+                            <button type="submit"
+                                    class="btn btn-save-fees"
+                                    onclick="return confirm('Save the fee amounts for this class, academic year and term?');">
+                                <i class="bi bi-save me-2"></i>
+                                Save Fee Structures
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% if selected_category %}
+
+            {% if fee_structure %}
+
+                <!-- Fee Summary -->
+
+                <div class="fee-card">
+                    <div class="fee-summary">
+                        <div>
+                            <div class="text-muted small mb-2">Selected Fee</div>
+                            <h5>{{ selected_category.name }}</h5>
+                            <div class="text-muted small">
+                                {{ selected_section.display_name }}
+                                <span class="mx-1">•</span>
+                                {{ academic_year.name }}
+                                <span class="mx-1">•</span>
+                                {{ selected_term.name }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-muted small mb-1">Fee Amount Per Student</div>
+                            <div class="fee-amount">
+                                GH₵{{ "%.2f"|format(fee_structure.amount|float) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Register -->
+
+                <div class="fee-card">
+
+                    <div class="fee-card-body border-bottom">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <h6 class="fw-bold mb-1">Student Payment Status</h6>
+                                <p class="text-muted small mb-0">
+                                    Search for a student or mark their fee as paid.
+                                </p>
+                            </div>
+
+                            <span class="badge bg-light text-dark border px-3 py-2">
+                                <i class="bi bi-people me-1"></i>
+                                <span id="studentCount">{{ student_fees|length }}</span> Students
+                            </span>
+                        </div>
+
+                        {% if student_fees %}
+                            <div class="fee-search mt-3">
+                                <i class="bi bi-search"></i>
+                                <input type="search"
+                                       id="studentSearch"
+                                       class="form-control"
+                                       placeholder="Search student name or ID..."
+                                       autocomplete="off">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if student_fees %}
+
+                        <!-- Desktop Table -->
+
+                        <div class="table-responsive fee-desktop-table">
+                            <table class="table fee-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">#</th>
+                                        <th>Student</th>
+                                        <th>Amount</th>
+                                        <th>Payment Status</th>
+                                        <th>Last Updated</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="desktopStudentList">
+                                    {% for fee in student_fees %}
+                                        <tr class="student-row"
+                                            data-search="{{ (fee.student.first_name ~ ' ' ~ (fee.student.middle_name or '') ~ ' ' ~ fee.student.last_name ~ ' ' ~ fee.student.student_id)|lower }}">
+
+                                            <td class="ps-4 text-muted small">
+                                                {{ loop.index }}
+                                            </td>
+
+                                            <td>
+                                                <div class="student-name">
+                                                    {{ fee.student.first_name }}
+                                                    {% if fee.student.middle_name %}
+                                                        {{ fee.student.middle_name }}
+                                                    {% endif %}
+                                                    {{ fee.student.last_name }}
+                                                </div>
+
+                                                <div class="student-id">
+                                                    {{ fee.student.student_id }}
+                                                </div>
+                                            </td>
+
+                                            <td class="fw-semibold small">
+                                                GH₵{{ "%.2f"|format(fee.net_amount|float) }}
+                                            </td>
+
+                                            <td>
+                                                {% if fee.payment_status == 'paid' %}
+                                                    <span class="fee-status paid">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        Paid
+                                                    </span>
+                                                {% else %}
+                                                    <span class="fee-status unpaid">
+                                                        <i class="bi bi-clock-fill"></i>
+                                                        Not Paid
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                {% if fee.status_updated_at %}
+                                                    <div class="small fw-semibold">
+                                                        {{ fee.status_updated_at.strftime('%d %b %Y') }}
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        {{ fee.status_updated_at.strftime('%I:%M %p') }}
+                                                    </small>
+                                                {% else %}
+                                                    <span class="text-muted small">Not updated</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td class="text-end pe-4">
+                                                {% if fee.payment_status == 'paid' %}
+                                                    <span class="paid-label">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                        Already Paid
+                                                    </span>
+                                                {% else %}
+                                                    <form method="POST"
+                                                          action="{{ url_for('fees.update_student_status') }}"
+                                                          onsubmit="return confirm('Confirm that this student has paid the fee?');">
+
+                                                        <input type="hidden"
+                                                               name="csrf_token"
+                                                               value="{{ csrf_token() }}">
+
+                                                        <input type="hidden"
+                                                               name="student_fee_id"
+                                                               value="{{ fee.id }}">
+
+                                                        <input type="hidden"
+                                                               name="class_section_id"
+                                                               value="{{ selected_section.id }}">
+
+                                                        <input type="hidden"
+                                                               name="academic_year_id"
+                                                               value="{{ academic_year.id }}">
+
+                                                        <input type="hidden"
+                                                               name="term_id"
+                                                               value="{{ selected_term.id }}">
+
+                                                        <input type="hidden"
+                                                               name="category_id"
+                                                               value="{{ selected_category.id }}">
+
+                                                        <input type="hidden"
+                                                               name="payment_status"
+                                                               value="paid">
+
+                                                        <button type="submit" class="btn btn-mark-paid">
+                                                            <i class="bi bi-check-lg me-1"></i>
+                                                            Mark as Paid
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Student List -->
+
+                        <div class="fee-mobile-student" id="mobileStudentList">
+                            {% for fee in student_fees %}
+                                <div class="fee-mobile-item student-row"
+                                     data-search="{{ (fee.student.first_name ~ ' ' ~ (fee.student.middle_name or '') ~ ' ' ~ fee.student.last_name ~ ' ' ~ fee.student.student_id)|lower }}">
+
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <div class="student-name">
+                                                {{ fee.student.first_name }}
+                                                {% if fee.student.middle_name %}
+                                                    {{ fee.student.middle_name }}
+                                                {% endif %}
+                                                {{ fee.student.last_name }}
+                                            </div>
+
+                                            <div class="student-id">
+                                                {{ fee.student.student_id }}
+                                            </div>
+
+                                            <div class="small fw-semibold mt-2">
+                                                GH₵{{ "%.2f"|format(fee.net_amount|float) }}
+                                            </div>
+                                        </div>
+
+                                        {% if fee.payment_status == 'paid' %}
+                                            <span class="fee-status paid">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Paid
+                                            </span>
+                                        {% else %}
+                                            <span class="fee-status unpaid">
+                                                <i class="bi bi-clock-fill"></i>
+                                                Not Paid
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="fee-mobile-action">
+                                        <small class="text-muted">
+                                            {% if fee.status_updated_at %}
+                                                Updated {{ fee.status_updated_at.strftime('%d %b %Y') }}
+                                            {% else %}
+                                                Not updated
+                                            {% endif %}
+                                        </small>
+
+                                        {% if fee.payment_status == 'paid' %}
+                                            <span class="paid-label">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Already Paid
+                                            </span>
+                                        {% else %}
+                                            <form method="POST"
+                                                  action="{{ url_for('fees.update_student_status') }}"
+                                                  onsubmit="return confirm('Confirm that this student has paid the fee?');">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <input type="hidden"
+                                                       name="student_fee_id"
+                                                       value="{{ fee.id }}">
+
+                                                <input type="hidden"
+                                                       name="class_section_id"
+                                                       value="{{ selected_section.id }}">
+
+                                                <input type="hidden"
+                                                       name="academic_year_id"
+                                                       value="{{ academic_year.id }}">
+
+                                                <input type="hidden"
+                                                       name="term_id"
+                                                       value="{{ selected_term.id }}">
+
+                                                <input type="hidden"
+                                                       name="category_id"
+                                                       value="{{ selected_category.id }}">
+
+                                                <input type="hidden"
+                                                       name="payment_status"
+                                                       value="paid">
+
+                                                <button type="submit" class="btn btn-mark-paid">
+                                                    <i class="bi bi-check-lg me-1"></i>
+                                                    Mark as Paid
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div id="noSearchResults" class="fee-empty d-none">
+                            <div class="fee-empty-icon">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <h6 class="fw-bold">No Matching Student</h6>
+                            <p class="text-muted small mb-0">
+                                Try searching with another name or student ID.
+                            </p>
+                        </div>
+
+                    {% else %}
+
+                        <div class="fee-empty">
+                            <div class="fee-empty-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <h6 class="fw-bold">No Students Found</h6>
+                            <p class="text-muted small mb-0">
+                                There are no eligible students assigned to this fee structure in the selected class section.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+                <div class="fee-card">
+                    <div class="fee-empty">
+                        <div class="fee-empty-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <h6 class="fw-bold">Fee Structure Not Available</h6>
+                        <p class="text-muted small mb-0">
+                            No active fee structure exists for the selected class, academic year, term and category.
+                            Configure the fee amounts above to create it.
+                        </p>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="fee-card">
+                <div class="fee-empty">
+                    <div class="fee-empty-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <h6 class="fw-bold">Select a Fee Category</h6>
+                    <p class="text-muted small mb-0">
+                        Your class fee amounts are shown above. Select a category
+                        to view the students and their payment statuses.
+                    </p>
+                </div>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="fee-card">
+            <div class="fee-empty">
+                <div class="fee-empty-icon">
+                    <i class="bi bi-funnel"></i>
+                </div>
+                <h6 class="fw-bold">Select Your Fee Register</h6>
+                <p class="text-muted small mb-0">
+                    Choose a class and term to configure or view its fee register.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("studentSearch");
+
+    if (searchInput) {
+        const rows = document.querySelectorAll(".student-row");
+        const countElement = document.getElementById("studentCount");
+        const emptyMessage = document.getElementById("noSearchResults");
+
+        searchInput.addEventListener("input", function () {
+            const searchTerm = this.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+                const searchableText = row.dataset.search || "";
+                const matches = searchableText.includes(searchTerm);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visibleCount++;
+                }
+            });
+
+            if (countElement) {
+                countElement.textContent = visibleCount;
+            }
+
+            if (emptyMessage) {
+                emptyMessage.classList.toggle(
+                    "d-none",
+                    visibleCount !== 0
+                );
+            }
+        });
+    }
+
+    const feeForm = document.getElementById("feeStructureForm");
+
+    if (feeForm) {
+        feeForm.addEventListener("submit", function (event) {
+            const amountInputs = feeForm.querySelectorAll(
+                'input[name^="amount_"]:not([readonly])'
+            );
+
+            for (const input of amountInputs) {
+                if (
+                    input.value.trim() === "" ||
+                    !input.checkValidity()
+                ) {
+                    input.reportValidity();
+                    event.preventDefault();
+                    return;
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

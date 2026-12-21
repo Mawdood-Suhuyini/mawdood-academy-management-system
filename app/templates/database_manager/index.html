@@ -1,0 +1,590 @@
+
+{% extends "base.html" %}
+
+{% block title %}Database Manager | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Database Manager{% endblock %}
+
+{% block styles %}
+<style>
+    .database-header {
+        margin-bottom: 24px;
+    }
+
+    .database-header h4 {
+        font-size: 21px;
+        font-weight: 750;
+        color: #111827;
+        margin-bottom: 7px;
+    }
+
+    .database-header p {
+        color: #6b7280;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .database-warning {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 14px 16px;
+        color: #1e40af;
+        font-size: 12px;
+        margin-bottom: 22px;
+        line-height: 1.7;
+    }
+
+    .database-stat {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .database-stat-label {
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .database-stat-value {
+        color: #111827;
+        font-size: 26px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .database-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #ecfeff;
+        color: #0e7490;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .database-section {
+        margin-top: 26px;
+    }
+
+    .database-section-heading {
+        margin-bottom: 14px;
+    }
+
+    .database-section-heading h5 {
+        font-size: 16px;
+        font-weight: 750;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+
+    .database-section-heading p {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .database-management-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 19px;
+        height: 100%;
+    }
+
+    .database-management-card h6 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        margin: 13px 0 7px;
+    }
+
+    .database-management-card p {
+        color: #6b7280;
+        font-size: 12px;
+        line-height: 1.6;
+        min-height: 38px;
+        margin-bottom: 15px;
+    }
+
+    .database-management-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #ecfeff;
+        color: #0e7490;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .database-table-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-top: 24px;
+    }
+
+    .database-table-heading {
+        padding: 19px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .database-table-heading h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0 0 5px;
+    }
+
+    .database-table-heading p {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .database-table {
+        margin: 0;
+        min-width: 520px;
+    }
+
+    .database-table thead th {
+        background: #f8fafc;
+        color: #6b7280;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 13px 18px;
+        white-space: nowrap;
+    }
+
+    .database-table tbody td {
+        padding: 14px 18px;
+        font-size: 12px;
+        vertical-align: middle;
+        color: #374151;
+    }
+
+    .database-table-name {
+        font-weight: 650;
+        color: #0891b2;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .database-table-name:hover {
+        color: #0e7490;
+        text-decoration: underline;
+    }
+
+    .database-table-name i {
+        font-size: 11px;
+        opacity: 0;
+        transition: opacity .15s ease;
+    }
+
+    .database-table-name:hover i {
+        opacity: 1;
+    }
+
+    .database-count {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .database-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .database-status.unavailable {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .student-status {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 20px;
+    }
+
+    .student-status.active {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .student-status.inactive {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    @media (max-width: 576px) {
+        .database-header h4 {
+            font-size: 18px;
+        }
+
+        .database-stat {
+            padding: 16px;
+        }
+
+        .database-stat-value {
+            font-size: 23px;
+        }
+
+        .database-table-heading {
+            padding: 16px;
+        }
+
+        .database-management-card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="database-header">
+    <h4>Database Overview</h4>
+
+    <p>
+        Monitor and manage the database tables and records belonging to
+        Mawdood Academy.
+    </p>
+</div>
+
+<div class="database-warning">
+    <i class="bi bi-shield-check me-2"></i>
+    <strong>Protected database management:</strong>
+    Select any available table below to view its records. You can add,
+    edit and delete records where permitted. Records linked to other
+    school data are protected from unsafe deletion.
+</div>
+
+
+<div class="card border-danger mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h5 class="text-danger mb-2">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Reset Demonstration Database
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Permanently delete all school records, including
+                    students, teachers, classes, subjects, academic
+                    years, results, attendance, fees and other data.
+                    Your current administrator login will be preserved.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-danger flex-shrink-0"
+                data-bs-toggle="modal"
+                data-bs-target="#resetDatabaseModal"
+            >
+                <i class="bi bi-trash3 me-2"></i>
+                Reset Database
+            </button>
+        </div>
+    </div>
+</div>
+
+<div
+    class="modal fade"
+    id="resetDatabaseModal"
+    tabindex="-1"
+    aria-labelledby="resetDatabaseModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form
+                method="POST"
+                action="{{ url_for('database_manager.reset_database') }}"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger" id="resetDatabaseModalLabel">
+                        Confirm Database Reset
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        <strong>Warning:</strong> This action will permanently
+                        delete all school records from the database.
+                    </p>
+
+                    <p>
+                        Only your current administrator account and its
+                        role will remain.
+                    </p>
+
+                    <label for="resetConfirmation" class="form-label">
+                        Type <strong>RESET DATABASE</strong> to confirm.
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="resetConfirmation"
+                        name="confirmation"
+                        placeholder="RESET DATABASE"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-danger">
+                        Permanently Reset Database
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="row g-3">
+
+    <div class="col-12 col-md-4">
+        <div class="database-stat">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="database-stat-label">Database Tables</div>
+                    <h3 class="database-stat-value">{{ total_tables }}</h3>
+                </div>
+
+                <div class="database-stat-icon">
+                    <i class="bi bi-table"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="database-stat">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="database-stat-label">Readable Tables</div>
+                    <h3 class="database-stat-value">{{ readable_tables }}</h3>
+                </div>
+
+                <div class="database-stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="database-stat">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="database-stat-label">Total Records</div>
+                    <h3 class="database-stat-value">
+                        {{ "{:,}".format(total_records) }}
+                    </h3>
+                </div>
+
+                <div class="database-stat-icon">
+                    <i class="bi bi-database"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="database-section">
+
+    <div class="database-section-heading">
+        <h5>School Records Management</h5>
+        <p>
+            Quickly access student records and other database tables.
+        </p>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-12 col-md-6">
+            <div class="database-management-card">
+
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="database-management-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <span class="student-status active">
+                        {{ "{:,}".format(active_student_count) }} Active
+                    </span>
+                </div>
+
+                <h6>Student Records</h6>
+
+                <p>
+                    Browse, search, add and manage student records stored
+                    in the database.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="student-status active">
+                        {{ "{:,}".format(student_count) }} Total
+                    </span>
+
+                    <span class="student-status inactive">
+                        {{ "{:,}".format(inactive_student_count) }} Inactive
+                    </span>
+                </div>
+
+                <a href="{{ url_for('database_manager.table_records', table_name='students') }}"
+                   class="btn btn-primary btn-sm w-100">
+                    Manage Student Records
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="database-table-card">
+
+    <div class="database-table-heading">
+        <h5>Database Tables</h5>
+
+        <p>
+            Click any available table name to view and manage its records.
+        </p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table database-table table-hover">
+
+            <thead>
+                <tr>
+                    <th>Table Name</th>
+                    <th>Record Count</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for table in database_tables %}
+
+                    <tr>
+                        <td>
+                            {% if table.status == "Available" %}
+
+                                <a href="{{ url_for('database_manager.table_records', table_name=table.name) }}"
+                                   class="database-table-name"
+                                   title="View and manage {{ table.name }} records">
+
+                                    {{ table.name }}
+
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </a>
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    {{ table.name }}
+                                </span>
+
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="database-count">
+                                {% if table.count is not none %}
+                                    {{ "{:,}".format(table.count) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if table.status == "Available" %}
+
+                                <span class="database-status">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Available
+                                </span>
+
+                            {% else %}
+
+                                <span class="database-status unavailable">
+                                    {{ table.status }}
+                                </span>
+
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="3" class="text-center py-4">
+                            No database tables were found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,231 @@
+
+.student-promotion-intro {
+    background: linear-gradient(120deg, #ecfeff, #f0f9ff);
+    border: 1px solid #cffafe;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.promotion-icon {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0891b2;
+    color: #fff;
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.student-promotion-intro h4 {
+    color: #164e63;
+    font-weight: 700;
+}
+
+.student-promotion-intro p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.promotion-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+    overflow: hidden;
+}
+
+.promotion-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid #edf0f4;
+    padding: 19px 22px;
+}
+
+.promotion-card .card-header h5 {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.promotion-card .card-body {
+    padding: 22px;
+}
+
+.promotion-card .form-label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.promotion-card .form-select {
+    min-height: 44px;
+    border-color: #dbe2ea;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.promotion-card .form-select:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+.promotion-card .btn-primary {
+    background: #0891b2;
+    border-color: #0891b2;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 42px;
+}
+
+.promotion-card .btn-primary:hover {
+    background: #0e7490;
+    border-color: #0e7490;
+}
+
+.promotion-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 9px;
+    padding: 13px 15px;
+    color: #075985;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.promotion-notice i {
+    font-size: 17px;
+    margin-top: 1px;
+    flex-shrink: 0;
+}
+
+.promotion-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.promotion-info-item:first-child {
+    padding-top: 0;
+}
+
+.promotion-info-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.promotion-info-item > i {
+    color: #0891b2;
+    font-size: 20px;
+    margin-top: 2px;
+}
+
+.promotion-info-item h6 {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.promotion-info-item p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.promotion-summary-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 18px;
+    height: 100%;
+}
+
+.promotion-summary-card small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.promotion-summary-card h5 {
+    color: #0e7490;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 7px 0 0;
+}
+
+.promotion-table {
+    min-width: 650px;
+    margin-bottom: 0;
+}
+
+.promotion-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 14px 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.promotion-table tbody td {
+    color: #334155;
+    font-size: 13px;
+    padding: 13px 12px;
+    border-color: #edf0f4;
+}
+
+.promotion-table .form-select {
+    min-width: 130px;
+    min-height: 38px;
+    font-size: 13px;
+}
+
+@media (max-width: 767.98px) {
+    .student-promotion-intro {
+        padding: 16px;
+    }
+
+    .promotion-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        font-size: 21px;
+    }
+
+    .student-promotion-intro h4 {
+        font-size: 17px;
+    }
+
+    .student-promotion-intro p {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .promotion-card .card-header {
+        padding: 16px;
+    }
+
+    .promotion-card .card-body {
+        padding: 16px;
+    }
+
+    .promotion-card .btn {
+        width: 100%;
+    }
+
+    .promotion-summary-card {
+        padding: 15px;
+    }
+
+    .promotion-summary-card h5 {
+        font-size: 18px;
+    }
+}

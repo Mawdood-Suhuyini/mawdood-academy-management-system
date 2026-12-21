@@ -1,0 +1,784 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fee Reports | Mawdood Academy{% endblock %}
+
+{% block content %}
+<style>
+    .fee-report-page {
+        max-width: 1500px;
+        margin: 0 auto;
+        color: #1e293b;
+    }
+
+    .report-heading {
+        color: #172033;
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+    }
+
+    .report-muted {
+        color: #718096;
+    }
+
+    .report-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 13px;
+        box-shadow: 0 2px 9px rgba(15, 23, 42, 0.035);
+        overflow: hidden;
+    }
+
+    .report-card-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .report-section-title {
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .report-stat-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .report-stat-value {
+        color: #172033;
+        font-size: 27px;
+        font-weight: 750;
+        line-height: 1.2;
+    }
+
+    .report-stat-label {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 550;
+        margin-bottom: 5px;
+    }
+
+    .report-filter .form-label {
+        color: #475569;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .report-filter .form-select {
+        min-height: 43px;
+        border: 1px solid #dfe6ee;
+        border-radius: 8px;
+        color: #334155;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+    .report-filter .form-select:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, .09);
+    }
+
+    .report-filter-heading {
+        color: #263449;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .report-table {
+        min-width: 620px;
+        margin-bottom: 0;
+    }
+
+    .report-table thead th {
+        background: #f7f9fc;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+        padding: 14px 15px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .report-table tbody td {
+        color: #475569;
+        font-size: 13px;
+        padding: 14px 15px;
+        vertical-align: middle;
+        border-color: #edf1f5;
+    }
+
+    .report-table tbody tr:hover {
+        background: #fafcfe;
+    }
+
+    .report-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .status-paid,
+    .status-unpaid {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-paid {
+        color: #15803d;
+        background: #edf8f0;
+    }
+
+    .status-unpaid {
+        color: #a16207;
+        background: #fff7e6;
+    }
+
+    .progress {
+        height: 7px;
+        background: #edf1f5;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        border-radius: 20px;
+    }
+
+    .paid-bar {
+        background: #16a36a;
+    }
+
+    .student-mobile-card {
+        padding: 15px;
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 11px;
+    }
+
+    .student-mobile-card .student-name {
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .student-mobile-card .student-detail {
+        color: #718096;
+        font-size: 12px;
+    }
+
+    .report-empty {
+        padding: 42px 15px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .report-empty i {
+        display: block;
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .filter-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        background: #f5f8fb;
+        border: 1px solid #e5ebf1;
+        border-radius: 7px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .filter-tag.active-year {
+        background: #edf8fa;
+        color: #087e98;
+        border-color: #d5edf1;
+    }
+
+    .report-action-buttons .btn {
+        min-height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .report-print-heading {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .fee-report-page {
+            padding-left: 2px;
+            padding-right: 2px;
+        }
+
+        .report-heading {
+            font-size: 22px;
+        }
+
+        .report-stat-value {
+            font-size: 23px;
+        }
+
+        .report-stat-icon {
+            width: 39px;
+            height: 39px;
+            font-size: 17px;
+        }
+
+        .report-card-header {
+            padding: 16px;
+        }
+
+        .report-action-buttons {
+            width: 100%;
+        }
+
+        .report-action-buttons .btn {
+            flex: 1;
+        }
+
+        .report-stat-card {
+            padding: 13px !important;
+        }
+    }
+
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+
+        body {
+            background: #fff !important;
+            font-size: 11px;
+        }
+
+        .sidebar,
+        .navbar,
+        .report-no-print,
+        .btn,
+        form {
+            display: none !important;
+        }
+
+        .main-content,
+        .content,
+        .container-fluid {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .fee-report-page {
+            max-width: 100% !important;
+        }
+
+        .report-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            break-inside: avoid;
+        }
+
+        .report-table {
+            min-width: 0 !important;
+        }
+
+        .report-table thead th,
+        .report-table tbody td {
+            padding: 7px !important;
+            font-size: 10px !important;
+        }
+
+        .student-mobile-card {
+            display: none !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        .report-print-heading {
+            display: block !important;
+        }
+
+        .report-section-title {
+            font-size: 13px;
+        }
+
+        .progress {
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 fee-report-page">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{{ url_for('fees.index') }}"
+                   class="text-decoration-none text-secondary report-no-print">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h3 class="report-heading mb-0">Fee Reports</h3>
+            </div>
+            <p class="report-muted mb-0 small">
+                Monitor student fee payment statuses across the school.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 report-action-buttons report-no-print">
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-outline-secondary px-3">
+                <i class="bi bi-printer me-2"></i>
+                Print Report
+            </button>
+        </div>
+    </div>
+
+    <div class="report-print-heading mb-4">
+        <h2 class="fw-bold">MAWDOOD ACADEMY</h2>
+        <h4>Student Fee Status Report</h4>
+        <p class="mb-0">
+            Academic Year: {{ academic_year.name if academic_year else 'N/A' }}
+            {% if selected_term %}| {{ selected_term.name }}{% endif %}
+        </p>
+        <hr>
+    </div>
+
+    <div class="report-card mb-4 report-no-print">
+        <div class="p-3 p-md-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <div class="report-stat-icon"
+                     style="width:35px;height:35px;background:#edf8fa;color:#087e98;font-size:15px;">
+                    <i class="bi bi-funnel"></i>
+                </div>
+                <div>
+                    <h6 class="report-filter-heading mb-0">Report Filters</h6>
+                    <small class="report-muted">Select the records you want to review.</small>
+                </div>
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('fees.reports') }}"
+                  class="row g-3 report-filter">
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Academic Year</label>
+                    <select name="academic_year_id" class="form-select"
+                            onchange="this.form.submit()">
+                        {% for year in academic_years %}
+                        <option value="{{ year.id }}"
+                            {% if academic_year and year.id == academic_year.id %}selected{% endif %}>
+                            {{ year.name }}{% if year.is_active %} (Active){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Term</label>
+                    <select name="term_id" class="form-select">
+                        <option value="">All Terms</option>
+                        {% for term in terms %}
+                        <option value="{{ term.id }}"
+                            {% if selected_term and selected_term.id == term.id %}selected{% endif %}>
+                            {{ term.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Class</label>
+                    <select name="class_id" class="form-select">
+                        <option value="">All Classes</option>
+                        {% for school_class in classes %}
+                        <option value="{{ school_class.id }}"
+                            {% if selected_class and selected_class.id == school_class.id %}selected{% endif %}>
+                            {{ school_class.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Fee Category</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}"
+                            {% if selected_category and selected_category.id == category.id %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2 pt-1">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-filter me-2"></i>Apply Filters
+                    </button>
+                    <a href="{{ url_for('fees.reports') }}"
+                       class="btn btn-light border px-4">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if academic_year %}
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="small text-muted fw-semibold me-1">Showing:</span>
+        <span class="filter-tag active-year">{{ academic_year.name }}</span>
+        <span class="filter-tag">{{ selected_term.name if selected_term else 'All Terms' }}</span>
+
+        {% if selected_class %}
+        <span class="filter-tag">{{ selected_class.name }}</span>
+        {% endif %}
+
+        {% if selected_category %}
+        <span class="filter-tag">{{ selected_category.name }}</span>
+        {% endif %}
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="report-card report-stat-card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="report-stat-icon" style="background:#edf4fb;color:#3975a8;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <div class="report-stat-label">Total Fee Records</div>
+                        <div class="report-stat-value">{{ summary.total_records }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="report-card report-stat-card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="report-stat-icon" style="background:#edf8f0;color:#16834a;">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <div class="report-stat-label">Paid</div>
+                        <div class="report-stat-value">{{ summary.paid_count }}</div>
+                        <small class="text-success fw-semibold">{{ summary.paid_percentage }}%</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="report-card report-stat-card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="report-stat-icon" style="background:#fff7e8;color:#b7791f;">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <div class="report-stat-label">Not Paid</div>
+                        <div class="report-stat-value">{{ summary.unpaid_count }}</div>
+                        <small style="color:#a16207;" class="fw-semibold">{{ summary.unpaid_percentage }}%</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="report-card report-stat-card h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="report-stat-icon" style="background:#f0effb;color:#7165a8;">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div>
+                        <div class="report-stat-label">Payment Progress</div>
+                        <div class="report-stat-value">{{ summary.paid_percentage }}%</div>
+                        <small class="report-muted">Paid records</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="report-card mb-4">
+        <div class="p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h6 class="report-section-title mb-1">Overall Payment Status</h6>
+                    <p class="report-muted small mb-0">School-wide fee payment completion.</p>
+                </div>
+                <span class="fw-bold text-success">{{ summary.paid_percentage }}% Paid</span>
+            </div>
+
+            <div class="progress" style="height:11px;">
+                <div class="progress-bar paid-bar"
+                     role="progressbar"
+                     style="width:{{ summary.paid_percentage }}%;"
+                     aria-valuenow="{{ summary.paid_percentage }}"
+                     aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-3 small">
+                <span class="text-success fw-semibold">
+                    <i class="bi bi-circle-fill me-1" style="font-size:8px;"></i>
+                    {{ summary.paid_count }} Paid
+                </span>
+                <span style="color:#a16207;" class="fw-semibold">
+                    <i class="bi bi-circle-fill me-1" style="font-size:8px;"></i>
+                    {{ summary.unpaid_count }} Not Paid
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-card mb-4">
+        <div class="report-card-header">
+            <h6 class="report-section-title mb-1">
+                <i class="bi bi-mortarboard me-2" style="color:#3984a1;"></i>
+                Class and Section Breakdown
+            </h6>
+            <p class="report-muted small mb-0">
+                Fee-status records grouped by student class section.
+            </p>
+        </div>
+
+        {% if class_summary %}
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Class / Section</th>
+                        <th>Total Records</th>
+                        <th>Paid</th>
+                        <th>Not Paid</th>
+                        <th>Payment Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in class_summary %}
+                    {% set percentage = (item.paid / item.total * 100) if item.total else 0 %}
+                    <tr>
+                        <td class="ps-3 fw-semibold text-dark">{{ item.section.display_name }}</td>
+                        <td>{{ item.total }}</td>
+                        <td class="text-success fw-semibold">{{ item.paid }}</td>
+                        <td style="color:#a16207;" class="fw-semibold">{{ item.not_paid }}</td>
+                        <td style="min-width:160px;">
+                            <div class="small fw-semibold mb-1">{{ "%.1f"|format(percentage) }}%</div>
+                            <div class="progress">
+                                <div class="progress-bar paid-bar" style="width:{{ percentage }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="report-empty">
+            <i class="bi bi-inbox"></i>
+            No class fee records found for these filters.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="report-card mb-4">
+        <div class="report-card-header">
+            <h6 class="report-section-title mb-1">
+                <i class="bi bi-tags me-2" style="color:#3984a1;"></i>
+                Fee Category Breakdown
+            </h6>
+            <p class="report-muted small mb-0">
+                Compare Paid and Not Paid records for each fee category.
+            </p>
+        </div>
+
+        {% if category_summary %}
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Fee Category</th>
+                        <th>Total Records</th>
+                        <th>Paid</th>
+                        <th>Not Paid</th>
+                        <th>Payment Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in category_summary %}
+                    {% set percentage = (item.paid / item.total * 100) if item.total else 0 %}
+                    <tr>
+                        <td class="ps-3 fw-semibold text-dark">{{ item.category.name }}</td>
+                        <td>{{ item.total }}</td>
+                        <td class="text-success fw-semibold">{{ item.paid }}</td>
+                        <td style="color:#a16207;" class="fw-semibold">{{ item.not_paid }}</td>
+                        <td style="min-width:160px;">
+                            <div class="small fw-semibold mb-1">{{ "%.1f"|format(percentage) }}%</div>
+                            <div class="progress">
+                                <div class="progress-bar paid-bar" style="width:{{ percentage }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="report-empty">
+            <i class="bi bi-inbox"></i>
+            No fee category records found.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="report-card mb-4">
+        <div class="report-card-header">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h6 class="report-section-title mb-1">
+                        <i class="bi bi-exclamation-circle me-2" style="color:#b7791f;"></i>
+                        Students With Unpaid Fees
+                    </h6>
+                    <p class="report-muted small mb-0">
+                        Students whose fee status is currently Not Paid.
+                    </p>
+                </div>
+
+                <span class="status-unpaid">
+                    {{ unpaid_records|length }} Fee Records
+                </span>
+            </div>
+        </div>
+
+        {% if unpaid_records %}
+
+        <div class="table-responsive d-none d-md-block">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Student ID</th>
+                        <th>Student Name</th>
+                        <th>Class / Section</th>
+                        <th>Fee Category</th>
+                        <th>Academic Year</th>
+                        <th>Term</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in unpaid_records %}
+                    {% set student = record.student_fee.student %}
+                    {% set fee = record.student_fee %}
+                    {% set enrollment = record.enrollment %}
+                    <tr>
+                        <td class="ps-3 fw-semibold text-dark">{{ student.student_id }}</td>
+                        <td class="fw-semibold text-dark">
+                            {{ student.first_name }}
+                            {% if student.middle_name %}{{ student.middle_name }} {% endif %}
+                            {{ student.last_name }}
+                        </td>
+                        <td>{{ enrollment.class_section.display_name }}</td>
+                        <td>{{ fee.fee_structure.category.name }}</td>
+                        <td>{{ fee.fee_structure.academic_year.name }}</td>
+                        <td>{{ fee.fee_structure.term.name }}</td>
+                        <td><span class="status-unpaid">Not Paid</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-md-none p-3">
+            <div class="d-flex flex-column gap-2">
+                {% for record in unpaid_records %}
+                {% set student = record.student_fee.student %}
+                {% set fee = record.student_fee %}
+                {% set enrollment = record.enrollment %}
+
+                <div class="student-mobile-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <div class="student-name">
+                                {{ student.first_name }}
+                                {% if student.middle_name %}{{ student.middle_name }} {% endif %}
+                                {{ student.last_name }}
+                            </div>
+                            <small class="student-detail">{{ student.student_id }}</small>
+                        </div>
+                        <span class="status-unpaid">Not Paid</span>
+                    </div>
+
+                    <div class="student-detail d-flex flex-column gap-2">
+                        <div>
+                            <i class="bi bi-mortarboard me-2"></i>
+                            {{ enrollment.class_section.display_name }}
+                        </div>
+                        <div>
+                            <i class="bi bi-tag me-2"></i>
+                            {{ fee.fee_structure.category.name }}
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar3 me-2"></i>
+                            {{ fee.fee_structure.academic_year.name }}
+                            — {{ fee.fee_structure.term.name }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+        <div class="report-empty">
+            <i class="bi bi-check-circle" style="color:#16a36a;"></i>
+            <h6 class="fw-bold text-dark">No Unpaid Fee Records</h6>
+            <p class="small mb-0">
+                There are no students marked as Not Paid under the selected filters.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+
+    <div class="report-card">
+        <div class="report-empty">
+            <i class="bi bi-calendar-x"></i>
+            <h5 class="fw-bold text-dark">No Academic Year Available</h5>
+            <p class="mb-0">
+                Create an academic year before generating fee reports.
+            </p>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

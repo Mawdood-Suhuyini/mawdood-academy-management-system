@@ -1,0 +1,178 @@
+.student-stat-card {
+    border-radius: 12px;
+}
+
+.student-stat-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.student-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.student-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 1.3rem;
+}
+
+.student-profile-photo {
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.student-large-photo {
+    width: 112px;
+    height: 112px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.student-table th {
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.student-table td {
+    color: #334155;
+    font-size: 0.9rem;
+}
+
+.student-form {
+    width: 100%;
+}
+
+.student-form-card {
+    max-width: 850px;
+}
+
+.student-form .form-label,
+.student-form-card .form-label {
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.student-form .form-control,
+.student-form .form-select,
+.student-form-card .form-control,
+.student-form-card .form-select {
+    min-height: 44px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    font-size: 0.92rem;
+}
+
+.student-form textarea.form-control,
+.student-form-card textarea.form-control {
+    min-height: 85px;
+}
+
+.student-form .form-control:focus,
+.student-form .form-select:focus,
+.student-form-card .form-control:focus,
+.student-form-card .form-select:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+.student-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.student-section-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ecfeff;
+    color: #0891b2;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.student-detail-label {
+    color: #64748b;
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+}
+
+.student-detail-value {
+    color: #1e293b;
+    font-size: 0.92rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.guardian-profile-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.guardian-profile-item:first-of-type {
+    padding-top: 0;
+}
+
+.guardian-profile-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.student-form .form-check-input:checked {
+    background-color: #0891b2;
+    border-color: #0891b2;
+}
+
+@media (max-width: 767px) {
+    .student-form .card-body {
+        padding: 1.15rem !important;
+    }
+
+    .student-table {
+        min-width: 750px;
+    }
+
+    .student-large-photo {
+        width: 85px;
+        height: 85px;
+    }
+
+    .student-section-heading {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .student-profile-photo {
+        width: 60px;
+        height: 60px;
+    }
+
+    .student-stat-card .card-body {
+        padding: 1rem;
+    }
+}

@@ -1,0 +1,316 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | Database Manager{% endblock %}
+{% block page_heading %}Database Manager{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 database-form-page">
+
+    <div class="mb-4">
+        <a href="{{ url_for('database_manager.table_records', table_name=table_name) }}"
+           class="btn btn-sm btn-light border mb-3">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to {{ table_name|replace('_', ' ')|title }}
+        </a>
+
+        <h3 class="fw-bold mb-1">{{ page_title }}</h3>
+        <p class="text-muted mb-0">
+            Database table: <strong>{{ table_name }}</strong>
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="database-form-card">
+
+        <div class="database-form-heading">
+            <div class="form-heading-icon">
+                <i class="bi bi-database-gear"></i>
+            </div>
+
+            <div>
+                <h5>{{ page_title }}</h5>
+                <p>
+                    {% if is_edit %}
+                        Update the information in this record.
+                    {% else %}
+                        Enter the information required to create a new record.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" class="database-record-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                {% for field in fields %}
+
+                    <div class="col-12 col-md-6">
+
+                        <label class="form-label">
+                            {{ field.label }}
+
+                            {% if field.required %}
+                                <span class="text-danger">*</span>
+                            {% endif %}
+                        </label>
+
+                        {% if field.type == "textarea" %}
+
+                            <textarea name="{{ field.name }}"
+                                      class="form-control"
+                                      rows="3">{{ field.value }}</textarea>
+
+                        {% elif field.type == "checkbox" %}
+
+                            <div class="form-check form-switch mt-2">
+
+                                {% if field.value|string|lower in ['true', '1', 'yes'] %}
+
+                                    <input type="checkbox"
+                                           name="{{ field.name }}"
+                                           value="true"
+                                           class="form-check-input"
+                                           checked>
+
+                                {% else %}
+
+                                    <input type="checkbox"
+                                           name="{{ field.name }}"
+                                           value="true"
+                                           class="form-check-input">
+
+                                {% endif %}
+
+                                <span class="form-check-label">
+                                    Enabled
+                                </span>
+
+                            </div>
+
+                        {% elif field.type == "select" %}
+
+                            <select name="{{ field.name }}"
+                                    class="form-select">
+
+                                <option value="">Select an option</option>
+
+                                {% for option in field.options %}
+
+                                    {% if field.value|string == option.value|string %}
+
+                                        <option value="{{ option.value }}" selected>
+                                            {{ option.label }}
+                                        </option>
+
+                                    {% else %}
+
+                                        <option value="{{ option.value }}">
+                                            {{ option.label }}
+                                        </option>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </select>
+
+                        {% elif field.type == "date" %}
+
+                            <input type="date"
+                                   name="{{ field.name }}"
+                                   value="{{ field.value }}"
+                                   class="form-control">
+
+                        {% elif field.type == "datetime-local" %}
+
+                            <input type="datetime-local"
+                                   name="{{ field.name }}"
+                                   value="{{ field.value }}"
+                                   class="form-control">
+
+                        {% elif field.type == "number" %}
+
+                            <input type="number"
+                                   step="any"
+                                   name="{{ field.name }}"
+                                   value="{{ field.value }}"
+                                   class="form-control">
+
+                        {% else %}
+
+                            <input type="text"
+                                   name="{{ field.name }}"
+                                   value="{{ field.value }}"
+                                   class="form-control">
+
+                        {% endif %}
+
+                        <div class="form-field-description">
+                            {{ field.description }}
+
+                            {% if field.nullable %}
+                                · Optional
+                            {% else %}
+                                · Required unless a default is configured
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="database-form-actions">
+
+                <a href="{{ url_for('database_manager.table_records', table_name=table_name) }}"
+                   class="btn btn-light border">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    {{ submit_label }}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.database-form-page {
+    color: #111827;
+}
+
+.database-form-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    max-width: 1050px;
+}
+
+.database-form-heading {
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.form-heading-icon {
+    width: 46px;
+    height: 46px;
+    background: #ecfeff;
+    color: #0e7490;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.database-form-heading h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.database-form-heading p {
+    color: #6b7280;
+    font-size: 13px;
+    margin: 0;
+}
+
+.database-record-form {
+    padding: 24px;
+}
+
+.database-record-form .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    color: #374151;
+    margin-bottom: 7px;
+}
+
+.database-record-form .form-control,
+.database-record-form .form-select {
+    min-height: 42px;
+    border-color: #d1d5db;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.database-record-form textarea.form-control {
+    min-height: 90px;
+}
+
+.database-record-form .form-control:focus,
+.database-record-form .form-select:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, .10);
+}
+
+.form-field-description {
+    color: #9ca3af;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.database-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 23px;
+    margin-top: 25px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.database-form-actions .btn {
+    min-width: 120px;
+    font-size: 13px;
+}
+
+@media (max-width: 576px) {
+    .database-record-form {
+        padding: 17px;
+    }
+
+    .database-form-heading {
+        padding: 17px;
+    }
+
+    .database-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .database-form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,629 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fee Management | Mawdood Academy{% endblock %}
+
+{% block styles %}
+<style>
+    .fee-management {
+        --fee-primary: #0e7490;
+        --fee-dark: #1e293b;
+        --fee-muted: #64748b;
+        --fee-border: #e5e7eb;
+    }
+
+    .fee-management .page-description {
+        color: var(--fee-muted);
+        font-size: 0.88rem;
+    }
+
+    .fee-management .btn-create {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--fee-primary);
+        color: #fff;
+        border: 1px solid var(--fee-primary);
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+
+    .fee-management .btn-create:hover {
+        background: #155e75;
+        color: #fff;
+    }
+
+    /* Summary cards */
+
+    .fee-management .summary-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--fee-border);
+        border-radius: 13px;
+        padding: 19px;
+    }
+
+    .fee-management .summary-content {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .fee-management .summary-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .fee-management .icon-categories {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    .fee-management .icon-structures {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .fee-management .icon-students {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .fee-management .summary-label {
+        color: var(--fee-muted);
+        font-size: 0.78rem;
+        margin-bottom: 4px;
+    }
+
+    .fee-management .summary-value {
+        color: var(--fee-dark);
+        font-size: 1.55rem;
+        line-height: 1.2;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .fee-management .summary-note {
+        color: #94a3b8;
+        font-size: 0.7rem;
+        margin-top: 4px;
+    }
+
+    /* Main structure card */
+
+    .fee-management .structure-card {
+        background: #fff;
+        border: 1px solid var(--fee-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .fee-management .structure-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 22px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .fee-management .structure-title {
+        color: var(--fee-dark);
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .fee-management .structure-description {
+        color: var(--fee-muted);
+        font-size: 0.77rem;
+        margin: 0;
+    }
+
+    .fee-management .record-count {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 20px;
+        padding: 6px 11px;
+        font-size: 0.72rem;
+        font-weight: 650;
+    }
+
+    /* Desktop table */
+
+    .fee-management .table-wrapper {
+        padding: 0 21px 10px;
+    }
+
+    .fee-management .fee-table {
+        width: 100%;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .fee-management .fee-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        padding: 14px 12px;
+        border-bottom: 1px solid var(--fee-border);
+        white-space: nowrap;
+    }
+
+    .fee-management .fee-table tbody td {
+        color: #475569;
+        font-size: 0.81rem;
+        padding: 15px 12px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .fee-management .fee-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .fee-management .fee-table tbody tr:hover {
+        background: #fafcfd;
+    }
+
+    .fee-management .class-name {
+        color: var(--fee-dark);
+        font-weight: 700;
+    }
+
+    .fee-management .category-name {
+        color: #475569;
+        font-weight: 550;
+    }
+
+    .fee-management .amount {
+        color: var(--fee-dark);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-management .student-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        padding: 5px 9px;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 7px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .fee-management .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .fee-management .status-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .fee-management .status-inactive {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    /* Mobile cards */
+
+    .fee-management .mobile-fee-list {
+        display: none;
+        padding: 14px;
+    }
+
+    .fee-management .mobile-fee-card {
+        border: 1px solid var(--fee-border);
+        border-radius: 11px;
+        padding: 15px;
+        margin-bottom: 11px;
+    }
+
+    .fee-management .mobile-fee-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .fee-management .mobile-fee-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .fee-management .mobile-fee-class {
+        color: var(--fee-dark);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .fee-management .mobile-fee-category {
+        color: var(--fee-muted);
+        font-size: 0.76rem;
+        margin-top: 3px;
+    }
+
+    .fee-management .mobile-fee-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.77rem;
+    }
+
+    .fee-management .mobile-fee-label {
+        color: var(--fee-muted);
+    }
+
+    .fee-management .mobile-fee-value {
+        color: var(--fee-dark);
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .fee-management .mobile-fee-amount {
+        color: var(--fee-primary);
+        font-size: 0.9rem;
+        font-weight: 750;
+    }
+
+    /* Empty state */
+
+    .fee-management .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+    }
+
+    .fee-management .empty-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 14px;
+        margin: 0 auto 15px;
+        font-size: 1.5rem;
+    }
+
+    .fee-management .empty-state h5 {
+        color: var(--fee-dark);
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .fee-management .empty-state p {
+        color: var(--fee-muted);
+        font-size: 0.8rem;
+        margin-bottom: 17px;
+    }
+
+    @media (max-width: 767.98px) {
+        .fee-management .summary-card {
+            padding: 16px;
+        }
+
+        .fee-management .summary-value {
+            font-size: 1.4rem;
+        }
+
+        .fee-management .structure-header {
+            padding: 17px;
+        }
+
+        .fee-management .table-wrapper {
+            display: none;
+        }
+
+        .fee-management .mobile-fee-list {
+            display: block;
+        }
+
+        .fee-management .page-description {
+            font-size: 0.82rem;
+        }
+
+        .fee-management .btn-create {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fee-management">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h4 class="fw-bold mb-1">Fee Management</h4>
+            <p class="page-description mb-0">
+                Configure school fees and monitor student payment statuses.
+            </p>
+        </div>
+
+        <a href="{{ url_for('fees.create_structure') }}"
+           class="btn-create">
+            <i class="bi bi-plus-lg"></i>
+            Create Fee Structure
+        </a>
+
+    </div>
+
+    <!-- Summary Calculations -->
+    {% set assignment_total = namespace(value=0) %}
+
+    {% for fee in fee_structures %}
+        {% set assignment_total.value = assignment_total.value + (fee.student_fees|length) %}
+    {% endfor %}
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="summary-card">
+                <div class="summary-content">
+
+                    <div class="summary-icon icon-categories">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Fee Categories</div>
+                        <h4 class="summary-value">{{ categories|length }}</h4>
+                        <div class="summary-note">Available fee categories</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="summary-card">
+                <div class="summary-content">
+
+                    <div class="summary-icon icon-structures">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Fee Structures</div>
+                        <h4 class="summary-value">{{ fee_structures|length }}</h4>
+                        <div class="summary-note">Configured fee structures</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="summary-card">
+                <div class="summary-content">
+
+                    <div class="summary-icon icon-students">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Student Fee Assignments</div>
+                        <h4 class="summary-value">{{ assignment_total.value }}</h4>
+                        <div class="summary-note">Assigned fee records across structures</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Configured Fee Structures -->
+    <div class="structure-card">
+
+        <div class="structure-header">
+
+            <div>
+                <h5 class="structure-title">Configured Fee Structures</h5>
+                <p class="structure-description">
+                    Fees configured for each class, academic year and term.
+                </p>
+            </div>
+
+            <span class="record-count">
+                {{ fee_structures|length }} Records
+            </span>
+
+        </div>
+
+        {% if fee_structures %}
+
+            <!-- Desktop Table -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+
+                    <table class="table fee-table">
+
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Fee Category</th>
+                                <th>Academic Year</th>
+                                <th>Term</th>
+                                <th>Amount</th>
+                                <th>Students Assigned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for fee in fee_structures %}
+                            <tr>
+
+                                <td>
+                                    <span class="class-name">
+                                        {{ fee.school_class.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="category-name">
+                                        {{ fee.category.name }}
+                                    </span>
+                                </td>
+
+                                <td>{{ fee.academic_year.name }}</td>
+
+                                <td>{{ fee.term.name }}</td>
+
+                                <td>
+                                    <span class="amount">
+                                        GH₵ {{ "{:,.2f}".format(fee.amount|float) }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="student-count">
+                                        {{ fee.student_fees|length }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if fee.is_active %}
+                                        <span class="status-badge status-active">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-inactive">
+                                            <i class="bi bi-pause-circle"></i>
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+            <!-- Mobile Layout -->
+            <div class="mobile-fee-list">
+
+                {% for fee in fee_structures %}
+                <div class="mobile-fee-card">
+
+                    <div class="mobile-fee-heading">
+                        <div>
+                            <div class="mobile-fee-class">
+                                {{ fee.school_class.name }}
+                            </div>
+                            <div class="mobile-fee-category">
+                                {{ fee.category.name }}
+                            </div>
+                        </div>
+
+                        {% if fee.is_active %}
+                            <span class="status-badge status-active">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-inactive">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mobile-fee-detail">
+                        <span class="mobile-fee-label">Academic Year</span>
+                        <span class="mobile-fee-value">
+                            {{ fee.academic_year.name }}
+                        </span>
+                    </div>
+
+                    <div class="mobile-fee-detail">
+                        <span class="mobile-fee-label">Term</span>
+                        <span class="mobile-fee-value">
+                            {{ fee.term.name }}
+                        </span>
+                    </div>
+
+                    <div class="mobile-fee-detail">
+                        <span class="mobile-fee-label">Fee Amount</span>
+                        <span class="mobile-fee-amount">
+                            GH₵ {{ "{:,.2f}".format(fee.amount|float) }}
+                        </span>
+                    </div>
+
+                    <div class="mobile-fee-detail">
+                        <span class="mobile-fee-label">Students Assigned</span>
+                        <span class="mobile-fee-value">
+                            {{ fee.student_fees|length }}
+                        </span>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <h5>No Fee Structures Yet</h5>
+
+                <p>
+                    Start by configuring fees for a class and academic term.
+                </p>
+
+                <a href="{{ url_for('fees.create_structure') }}"
+                   class="btn-create">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Fee Structure
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

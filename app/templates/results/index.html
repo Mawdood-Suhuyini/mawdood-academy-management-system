@@ -1,0 +1,893 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Results | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+        <h4 class="fw-bold mb-1">Student Results</h4>
+        <p class="text-muted mb-0 small">
+            Enter, review and manage students' academic results.
+        </p>
+    </div>
+
+    <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 align-self-start">
+        <i class="bi bi-journal-check me-1"></i>
+        Examination Management
+    </span>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .results-page {
+        --rp-primary: #0891b2;
+        --rp-primary-dark: #0e7490;
+        --rp-dark: #111827;
+        --rp-muted: #64748b;
+        --rp-border: #e5e7eb;
+        --rp-light: #f8fafc;
+    }
+
+    .results-page .results-card {
+        background: #fff;
+        border: 1px solid var(--rp-border);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+        overflow: hidden;
+    }
+
+    .results-page .card-heading {
+        padding: 17px 20px;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+    .results-page .card-content {
+        padding: 20px;
+    }
+
+    .results-page .section-heading {
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--rp-dark);
+        margin-bottom: 4px;
+    }
+
+    .results-page .section-description {
+        color: var(--rp-muted);
+        font-size: 0.78rem;
+        margin-bottom: 0;
+    }
+
+    .results-page .form-label {
+        font-size: 0.81rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .results-page .form-select,
+    .results-page .form-control {
+        min-height: 43px;
+        border: 1px solid #dce2e8;
+        border-radius: 8px;
+        font-size: 0.86rem;
+    }
+
+    .results-page .form-select:focus,
+    .results-page .form-control:focus {
+        border-color: var(--rp-primary);
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .results-page .form-select:disabled,
+    .results-page .form-control:disabled {
+        background: #f1f5f9;
+        cursor: not-allowed;
+    }
+
+    .results-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        padding: 15px;
+        background: #fff;
+        border: 1px solid var(--rp-border);
+        border-radius: 10px;
+        min-width: 0;
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0f2fe;
+        color: #0369a1;
+        border-radius: 10px;
+        font-size: 1.15rem;
+    }
+
+    .summary-text {
+        min-width: 0;
+    }
+
+    .summary-text small {
+        display: block;
+        color: var(--rp-muted);
+        font-size: 0.73rem;
+        margin-bottom: 3px;
+    }
+
+    .summary-text strong {
+        display: block;
+        color: var(--rp-dark);
+        font-size: 0.88rem;
+        overflow-wrap: anywhere;
+    }
+
+    .result-category {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .result-category-option {
+        position: relative;
+    }
+
+    .result-category-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .result-category-option label {
+        display: block;
+        height: 100%;
+        padding: 16px;
+        border: 1px solid #dce2e8;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .result-category-option label:hover {
+        border-color: var(--rp-primary);
+        background: #f8fafc;
+    }
+
+    .result-category-option input:checked + label {
+        border: 2px solid var(--rp-primary);
+        padding: 15px;
+        background: #f0f9ff;
+    }
+
+    .result-category-option input:focus-visible + label {
+        outline: 3px solid rgba(8, 145, 178, 0.2);
+        outline-offset: 2px;
+    }
+
+    .category-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: #e0f2fe;
+        color: #0369a1;
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+    }
+
+    .result-category-option strong {
+        display: block;
+        color: #1f2937;
+        font-size: 0.87rem;
+    }
+
+    .result-category-option small {
+        display: block;
+        color: var(--rp-muted);
+        font-size: 0.77rem;
+        line-height: 1.5;
+        margin-top: 5px;
+    }
+
+    .results-table {
+        min-width: 850px;
+        margin-bottom: 0;
+    }
+
+    .results-table th {
+        padding: 13px 12px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--rp-border);
+    }
+
+    .results-table td {
+        padding: 12px;
+        vertical-align: middle;
+        font-size: 0.83rem;
+        border-color: #f1f5f9;
+    }
+
+    .results-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .student-number {
+        font-size: 0.73rem;
+        color: var(--rp-muted);
+        margin-top: 3px;
+    }
+
+    .results-table .mark-input {
+        width: 100px;
+        min-width: 85px;
+        text-align: center;
+        font-weight: 600;
+        padding: 7px;
+    }
+
+    .results-table .total-cell {
+        font-weight: 700;
+        color: var(--rp-primary-dark);
+        white-space: nowrap;
+    }
+
+    .results-table .grade-cell {
+        font-weight: 700;
+        color: #374151;
+    }
+
+    .results-table .remark-cell {
+        color: var(--rp-muted);
+        min-width: 115px;
+    }
+
+    .result-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 0.71rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .result-status.draft {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .result-status.published {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .results-page .btn {
+        min-height: 40px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        font-size: 0.83rem;
+        font-weight: 600;
+    }
+
+    .results-page .btn-primary {
+        background: var(--rp-primary);
+        border-color: var(--rp-primary);
+    }
+
+    .results-page .btn-primary:hover {
+        background: var(--rp-primary-dark);
+        border-color: var(--rp-primary-dark);
+    }
+
+    .results-empty {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--rp-muted);
+    }
+
+    .results-empty .empty-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 15px;
+        font-size: 1.7rem;
+    }
+
+    .results-empty h6 {
+        color: var(--rp-dark);
+        font-weight: 700;
+    }
+
+    .results-notice {
+        padding: 13px 16px;
+        background: #fffbeb;
+        border-bottom: 1px solid #fde68a;
+        color: #92400e;
+        font-size: 0.82rem;
+    }
+
+    .results-footer {
+        padding: 17px 20px;
+        border-top: 1px solid #edf0f2;
+    }
+
+    .results-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    @media (max-width: 767.98px) {
+        .results-page .card-heading,
+        .results-page .card-content {
+            padding: 15px;
+        }
+
+        .result-category {
+            grid-template-columns: 1fr;
+        }
+
+        .results-summary {
+            padding: 13px;
+        }
+
+        .results-footer {
+            padding: 15px;
+        }
+
+        .results-actions {
+            width: 100%;
+        }
+
+        .results-actions .btn {
+            flex: 1 1 100%;
+        }
+
+        .results-empty {
+            padding: 38px 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-page">
+
+    {% set published_records = existing_results.values() | selectattr('is_published') | list %}
+    {% set published_lock = published_records | length > 0 and not is_administrator %}
+
+    <!-- RESULT FILTERS -->
+    <div class="results-card mb-4">
+
+        <div class="card-heading">
+            <h6 class="section-heading">
+                <i class="bi bi-funnel text-info me-2"></i>
+                Select Result Details
+            </h6>
+            <p class="section-description">
+                Choose the academic period, class and subject.
+            </p>
+        </div>
+
+        <div class="card-content">
+
+            <form method="GET" action="{{ url_for('results.index') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label class="form-label">Academic Year</label>
+
+                        <select
+                            name="academic_year_id"
+                            class="form-select"
+                            onchange="this.form.submit()"
+                            required
+                        >
+                            <option value="">Select academic year</option>
+
+                            {% for year in academic_years %}
+                            <option
+                                value="{{ year.id }}"
+                                {% if selected_year and selected_year.id == year.id %}selected{% endif %}
+                            >
+                                {{ year.name }}
+                                {% if year.is_active %}(Active){% endif %}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label class="form-label">Term</label>
+
+                        <select
+                            name="term_id"
+                            class="form-select"
+                            onchange="this.form.submit()"
+                            required
+                        >
+                            <option value="">Select term</option>
+
+                            {% for term in terms %}
+                            <option
+                                value="{{ term.id }}"
+                                {% if selected_term and selected_term.id == term.id %}selected{% endif %}
+                            >
+                                {{ term.name }}
+                                {% if term.is_active %}(Active){% endif %}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label class="form-label">Class / Section</label>
+
+                        <select
+                            name="class_section_id"
+                            class="form-select"
+                            onchange="this.form.submit()"
+                            required
+                        >
+                            <option value="">Select class</option>
+
+                            {% for section in sections %}
+                            <option
+                                value="{{ section.id }}"
+                                {% if selected_section and selected_section.id == section.id %}selected{% endif %}
+                            >
+                                {{ section.display_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label class="form-label">Subject</label>
+
+                        <select
+                            name="class_subject_id"
+                            class="form-select"
+                            onchange="this.form.submit()"
+                            required
+                        >
+                            <option value="">Select subject</option>
+
+                            {% for item in subjects %}
+                            <option
+                                value="{{ item.id }}"
+                                {% if selected_subject and selected_subject.id == item.id %}selected{% endif %}
+                            >
+                                {{ item.subject.name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="result_type"
+                        value="{{ result_type }}"
+                    >
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    {% if selected_year and selected_term and selected_section and selected_subject %}
+
+        <!-- SELECTED DETAILS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-md-4">
+                <div class="results-summary">
+                    <div class="summary-icon">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+                    <div class="summary-text">
+                        <small>Academic Year / Term</small>
+                        <strong>
+                            {{ selected_year.name }} · {{ selected_term.name }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="results-summary">
+                    <div class="summary-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="summary-text">
+                        <small>Class / Section</small>
+                        <strong>{{ selected_section.display_name }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="results-summary">
+                    <div class="summary-icon">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    <div class="summary-text">
+                        <small>Subject / Students</small>
+                        <strong>
+                            {{ selected_subject.subject.name }} ·
+                            {{ students|length }} students
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESULT CATEGORY -->
+        <div class="results-card mb-4">
+
+            <div class="card-heading">
+                <h6 class="section-heading">Result Category</h6>
+                <p class="section-description">
+                    Select the type of result you want to enter or review.
+                </p>
+            </div>
+
+            <div class="card-content">
+
+                <form method="GET" action="{{ url_for('results.index') }}">
+
+                    <input type="hidden" name="academic_year_id" value="{{ selected_year.id }}">
+                    <input type="hidden" name="term_id" value="{{ selected_term.id }}">
+                    <input type="hidden" name="class_section_id" value="{{ selected_section.id }}">
+                    <input type="hidden" name="class_subject_id" value="{{ selected_subject.id }}">
+
+                    <div class="result-category">
+
+                        <div class="result-category-option">
+
+                            <input
+                                type="radio"
+                                name="result_type"
+                                id="examination_only"
+                                value="examination_only"
+                                {% if result_type == 'examination_only' %}checked{% endif %}
+                                onchange="this.form.submit()"
+                            >
+
+                            <label for="examination_only">
+
+                                <div class="category-icon">
+                                    <i class="bi bi-pencil-square"></i>
+                                </div>
+
+                                <strong>Examination Only</strong>
+
+                                <small>
+                                    Enter examination marks directly out of 100.
+                                </small>
+
+                            </label>
+                        </div>
+
+                        <div class="result-category-option">
+
+                            <input
+                                type="radio"
+                                name="result_type"
+                                id="assessment_examination"
+                                value="assessment_examination"
+                                {% if result_type == 'assessment_examination' %}checked{% endif %}
+                                onchange="this.form.submit()"
+                            >
+
+                            <label for="assessment_examination">
+
+                                <div class="category-icon">
+                                    <i class="bi bi-calculator"></i>
+                                </div>
+
+                                <strong>Assessment + Examination</strong>
+
+                                <small>
+                                    Assessment contributes 40% and examination contributes 60%.
+                                </small>
+
+                            </label>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- STUDENT MARKS -->
+        <div class="results-card">
+
+            <div class="card-heading d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+
+                <div>
+                    <h6 class="section-heading">Student Marks Register</h6>
+                    <p class="section-description">
+                        {{ result_type.replace('_', ' ').title() }}
+                    </p>
+                </div>
+
+                {% if is_administrator %}
+                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 align-self-start">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Administrator Access
+                </span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis px-3 py-2 align-self-start">
+                    <i class="bi bi-person-check me-1"></i>
+                    Teacher Access
+                </span>
+                {% endif %}
+
+            </div>
+
+            {% if published_lock %}
+            <div class="results-notice">
+                <i class="bi bi-lock-fill me-2"></i>
+                These results have been published. Teachers can view them but cannot make changes.
+            </div>
+            {% endif %}
+
+            {% if students %}
+
+            <form method="POST" action="{{ url_for('results.index') }}">
+
+                {{ form.hidden_tag() }}
+
+                <input type="hidden" name="academic_year_id" value="{{ selected_year.id }}">
+                <input type="hidden" name="term_id" value="{{ selected_term.id }}">
+                <input type="hidden" name="class_section_id" value="{{ selected_section.id }}">
+                <input type="hidden" name="class_subject_id" value="{{ selected_subject.id }}">
+                <input type="hidden" name="result_type" value="{{ result_type }}">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover results-table">
+
+                        <thead>
+                            <tr>
+                                <th style="width: 55px;">#</th>
+                                <th>Student</th>
+
+                                {% if result_type == 'assessment_examination' %}
+                                <th>Assessment / 100</th>
+                                <th>Examination / 100</th>
+                                {% else %}
+                                <th>Examination / 100</th>
+                                {% endif %}
+
+                                <th>Total / 100</th>
+                                <th>Grade</th>
+                                <th>Remark</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for student in students %}
+
+                            {% set result = existing_results.get(student.id) %}
+
+                            <tr>
+
+                                <td>{{ loop.index }}</td>
+
+                                <td>
+                                    <div class="student-name">
+                                        {{ student.first_name }}
+                                        {% if student.middle_name %}
+                                            {{ student.middle_name }}
+                                        {% endif %}
+                                        {{ student.last_name }}
+                                    </div>
+
+                                    <div class="student-number">
+                                        {{ student.student_id }}
+                                    </div>
+                                </td>
+
+                                {% if result_type == 'assessment_examination' %}
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="assessment_{{ student.id }}"
+                                        class="form-control form-control-sm mark-input"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="0 - 100"
+                                        value="{{ result.assessment_mark if result else '' }}"
+                                        {% if published_lock or (result and result.is_published and not is_administrator) %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="examination_{{ student.id }}"
+                                        class="form-control form-control-sm mark-input"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="0 - 100"
+                                        value="{{ result.examination_mark if result else '' }}"
+                                        {% if published_lock or (result and result.is_published and not is_administrator) %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                {% else %}
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="examination_{{ student.id }}"
+                                        class="form-control form-control-sm mark-input"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="0 - 100"
+                                        value="{{ result.examination_mark if result else '' }}"
+                                        {% if published_lock or (result and result.is_published and not is_administrator) %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                {% endif %}
+
+                                <td class="total-cell">
+                                    {{ "%.2f"|format(result.total_mark|float) if result else "—" }}
+                                </td>
+
+                                <td class="grade-cell">
+                                    {{ result.grade if result and result.grade else "—" }}
+                                </td>
+
+                                <td class="remark-cell">
+                                    {{ result.remark if result and result.remark else "—" }}
+                                </td>
+
+                                <td>
+                                    {% if result and result.is_published %}
+                                    <span class="result-status published">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Published
+                                    </span>
+                                    {% else %}
+                                    <span class="result-status draft">
+                                        <i class="bi bi-clock"></i>
+                                        Draft
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% if not published_lock %}
+
+                <div class="results-footer">
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Leave a student's marks blank if you do not want to save a new result for that student.
+                        </div>
+
+                        <div class="results-actions">
+
+                            <button type="reset" class="btn btn-light border">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset Changes
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                Save Results
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </form>
+
+            {% else %}
+
+            <div class="results-empty">
+
+                <div class="empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h6>No Students Found</h6>
+
+                <p class="small mb-0">
+                    There are no active students enrolled in this section for the selected term.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <!-- INITIAL EMPTY STATE -->
+        <div class="results-card">
+
+            <div class="results-empty">
+
+                <div class="empty-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <h6>Select Result Details</h6>
+
+                <p class="small mb-0">
+                    Select an academic year, term, class and subject above to display the student marks register.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

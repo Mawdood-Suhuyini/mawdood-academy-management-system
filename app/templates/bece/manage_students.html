@@ -1,0 +1,620 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage BECE Candidates | Mawdood Academy{% endblock %}
+
+{% block page_heading %}Manage BECE Candidates{% endblock %}
+
+{% block content %}
+
+<style>
+    .bece-manage {
+        color: #111827;
+    }
+
+    .bece-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: .85rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+    .bece-back:hover {
+        color: #0891b2;
+    }
+
+    .bece-hero {
+        padding: 23px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #0e7490, #0891b2);
+        color: #fff;
+        margin-bottom: 22px;
+    }
+
+    .bece-hero h2 {
+        font-size: 1.35rem;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .bece-hero p {
+        color: #cffafe;
+        font-size: .84rem;
+        margin: 0;
+    }
+
+    .bece-info-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 13px;
+        padding: 15px 17px;
+        height: 100%;
+    }
+
+    .bece-info-label {
+        color: #64748b;
+        font-size: .74rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .bece-info-value {
+        font-size: .95rem;
+        font-weight: 750;
+    }
+
+    .bece-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .bece-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bece-panel-header h5 {
+        font-size: .98rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .bece-panel-header p {
+        color: #64748b;
+        font-size: .79rem;
+        margin: 0;
+    }
+
+    .bece-panel-body {
+        padding: 20px;
+    }
+
+    .bece-search {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .bece-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .bece-search input {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 13px 10px 38px;
+        border: 1px solid #dbe2ea;
+        border-radius: 9px;
+        font-size: .84rem;
+        outline: none;
+    }
+
+    .bece-search input:focus {
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8,145,178,.1);
+    }
+
+    .bece-selection-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 13px 15px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin: 18px 0;
+    }
+
+    .bece-select-all {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: .82rem;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .bece-selected-count {
+        color: #0e7490;
+        font-size: .8rem;
+        font-weight: 700;
+    }
+
+    .bece-candidate-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .bece-candidate {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 11px;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease;
+    }
+
+    .bece-candidate:hover {
+        border-color: #a5f3fc;
+        background: #f8feff;
+    }
+
+    .bece-candidate.selected {
+        border-color: #0891b2;
+        background: #f0fdff;
+    }
+
+    .bece-candidate input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        accent-color: #0891b2;
+        cursor: pointer;
+    }
+
+    .bece-avatar {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        border-radius: 11px;
+        background: #ecfeff;
+        color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .82rem;
+        font-weight: 750;
+    }
+
+    .bece-student-name {
+        font-size: .85rem;
+        font-weight: 700;
+    }
+
+    .bece-student-meta {
+        color: #94a3b8;
+        font-size: .74rem;
+        margin-top: 3px;
+    }
+
+    .bece-empty {
+        text-align: center;
+        padding: 45px 15px;
+    }
+
+    .bece-empty-icon {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 13px;
+        border-radius: 17px;
+        background: #ecfeff;
+        color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .bece-empty h6 {
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .bece-empty p {
+        color: #64748b;
+        font-size: .82rem;
+        margin: 0;
+    }
+
+    .bece-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 19px;
+        margin-top: 19px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .bece-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 9px;
+        font-size: .83rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .bece-btn-primary {
+        background: #0891b2;
+        color: #fff;
+    }
+
+    .bece-btn-primary:hover {
+        background: #0e7490;
+        color: #fff;
+    }
+
+    .bece-btn-primary:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .bece-btn-light {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .bece-btn-light:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    .bece-no-results {
+        display: none;
+        text-align: center;
+        color: #64748b;
+        font-size: .84rem;
+        padding: 25px 10px;
+    }
+
+    @media (max-width: 575.98px) {
+        .bece-hero {
+            padding: 19px 16px;
+        }
+
+        .bece-hero h2 {
+            font-size: 1.2rem;
+        }
+
+        .bece-panel-header {
+            padding: 16px;
+        }
+
+        .bece-panel-body {
+            padding: 14px;
+        }
+
+        .bece-selection-bar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .bece-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .bece-actions .bece-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid px-0 bece-manage">
+
+    <a href="{{ url_for('bece.view_batch', batch_id=batch.id) }}"
+       class="bece-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to BECE Batch
+    </a>
+
+    <div class="bece-hero">
+        <div class="small text-uppercase fw-semibold mb-2"
+             style="letter-spacing: .08em; color: #cffafe;">
+            Candidate Registration
+        </div>
+
+        <h2>Add Students to BECE {{ batch.batch_year }}</h2>
+
+        <p>
+            Select the JHS 3 students who will participate in this examination.
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6">
+            <div class="bece-info-card">
+                <div class="bece-info-label">BECE Examination Year</div>
+                <div class="bece-info-value">{{ batch.batch_year }}</div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="bece-info-card">
+                <div class="bece-info-label">Academic Year</div>
+                <div class="bece-info-value">{{ batch.academic_year.name }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bece-panel">
+
+        <div class="bece-panel-header">
+            <h5>Eligible JHS 3 Students</h5>
+            <p>
+                Only active students enrolled in JHS 3 for this academic year
+                are displayed.
+            </p>
+        </div>
+
+        <div class="bece-panel-body">
+
+            {% if available_students %}
+
+                <form method="POST"
+                      action="{{ url_for('bece.manage_students', batch_id=batch.id) }}"
+                      id="beceCandidateForm">
+
+                    {{ form.hidden_tag() }}
+
+                    <div class="bece-search">
+                        <i class="bi bi-search"></i>
+                        <input type="search"
+                               id="candidateSearch"
+                               placeholder="Search student by name..."
+                               autocomplete="off">
+                    </div>
+
+                    <div class="bece-selection-bar">
+
+                        <label class="bece-select-all">
+                            <input type="checkbox" id="selectAllCandidates">
+                            Select all visible students
+                        </label>
+
+                        <span class="bece-selected-count">
+                            <span id="selectedCount">0</span> selected
+                        </span>
+
+                    </div>
+
+                    <div class="bece-candidate-list" id="candidateList">
+
+                        {% for student in available_students %}
+
+                        <label class="bece-candidate"
+                               data-student-name="{{ student.first_name }} {{ student.last_name }}">
+
+                            <input type="checkbox"
+                                   name="student_ids"
+                                   value="{{ student.id }}"
+                                   class="candidate-checkbox">
+
+                            <div class="bece-avatar">
+                                {{ student.first_name[:1]|upper }}{{ student.last_name[:1]|upper }}
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <div class="bece-student-name">
+                                    {{ student.first_name }} {{ student.last_name }}
+                                </div>
+
+                                <div class="bece-student-meta">
+                                    JHS 3 · Active student
+                                </div>
+                            </div>
+
+                            <i class="bi bi-check-circle-fill text-info candidate-check-icon"
+                               style="display: none;"></i>
+
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="bece-no-results" id="noSearchResults">
+                        <i class="bi bi-search fs-4 d-block mb-2"></i>
+                        No students match your search.
+                    </div>
+
+                    <div class="bece-actions">
+
+                        <a href="{{ url_for('bece.view_batch', batch_id=batch.id) }}"
+                           class="bece-btn bece-btn-light">
+                            <i class="bi bi-arrow-left"></i>
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="bece-btn bece-btn-primary"
+                                id="addCandidatesButton"
+                                disabled>
+                            <i class="bi bi-person-plus"></i>
+                            Add Selected Students
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="bece-empty">
+                    <div class="bece-empty-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <h6>No eligible students found</h6>
+
+                    <p>
+                        There are no active JHS 3 students available for this
+                        batch's academic year.
+                    </p>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('bece.view_batch', batch_id=batch.id) }}"
+                       class="bece-btn bece-btn-light">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Batch
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("candidateSearch");
+    const candidateList = document.getElementById("candidateList");
+    const selectAll = document.getElementById("selectAllCandidates");
+    const selectedCount = document.getElementById("selectedCount");
+    const addButton = document.getElementById("addCandidatesButton");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (!candidateList) {
+        return;
+    }
+
+    const candidates = Array.from(
+        candidateList.querySelectorAll(".bece-candidate")
+    );
+
+    const checkboxes = candidates.map(candidate =>
+        candidate.querySelector(".candidate-checkbox")
+    );
+
+    function updateSelection() {
+        let count = 0;
+        let visibleCount = 0;
+        let visibleSelected = 0;
+
+        candidates.forEach((candidate, index) => {
+            const checkbox = checkboxes[index];
+            const icon = candidate.querySelector(".candidate-check-icon");
+
+            if (checkbox.checked) {
+                count++;
+                candidate.classList.add("selected");
+                icon.style.display = "block";
+            } else {
+                candidate.classList.remove("selected");
+                icon.style.display = "none";
+            }
+
+            if (candidate.style.display !== "none") {
+                visibleCount++;
+
+                if (checkbox.checked) {
+                    visibleSelected++;
+                }
+            }
+        });
+
+        selectedCount.textContent = count;
+        addButton.disabled = count === 0;
+
+        selectAll.checked =
+            visibleCount > 0 && visibleSelected === visibleCount;
+
+        selectAll.indeterminate =
+            visibleSelected > 0 && visibleSelected < visibleCount;
+    }
+
+    function filterCandidates() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        candidates.forEach(candidate => {
+            const name = candidate.dataset.studentName.toLowerCase();
+            const matches = name.includes(query);
+
+            candidate.style.display = matches ? "flex" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+
+        updateSelection();
+    }
+
+    searchInput.addEventListener("input", filterCandidates);
+
+    selectAll.addEventListener("change", function () {
+        candidates.forEach((candidate, index) => {
+            if (candidate.style.display !== "none") {
+                checkboxes[index].checked = selectAll.checked;
+            }
+        });
+
+        updateSelection();
+    });
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", updateSelection);
+    });
+
+    document.getElementById("beceCandidateForm").addEventListener(
+        "submit",
+        function (event) {
+            if (selectedCount.textContent === "0") {
+                event.preventDefault();
+                alert("Please select at least one student.");
+                return;
+            }
+
+            if (!confirm(
+                "Add the selected students to BECE {{ batch.batch_year }}?"
+            )) {
+                event.preventDefault();
+            }
+        }
+    );
+
+    updateSelection();
+});
+</script>
+
+{% endblock %}

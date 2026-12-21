@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Class | Mawdood Academy{% endblock %}
+
+{% block page_heading %}
+<div>
+    <h4 class="fw-bold mb-1">Create New Class</h4>
+    <p class="text-muted mb-0">Add a new class to Mawdood Academy.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3 p-md-4">
+
+                <div class="mb-4">
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex p-3">
+                        <i class="bi bi-mortarboard fs-3"></i>
+                    </div>
+
+                    <h5 class="fw-bold mt-3 mb-1">Class Information</h5>
+
+                    <p class="text-muted small mb-0">
+                        Provide the class details and choose how students will be grouped.
+                    </p>
+                </div>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">
+                            Class Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            id="name"
+                            class="form-control"
+                            placeholder="e.g. Basic 5 or Basic 5 A"
+                            maxlength="50"
+                            required
+                        >
+
+                        <div class="form-text">
+                            Use the complete group name for a single-group class,
+                            or the base class name for multiple sections.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Class Organisation <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="row g-3">
+
+                            <div class="col-12 col-md-6">
+                                <label class="organisation-option w-100 h-100"
+                                       for="single_group">
+
+                                    <input
+                                        type="radio"
+                                        name="organisation_type"
+                                        id="single_group"
+                                        value="single"
+                                        class="form-check-input"
+                                        required
+                                    >
+
+                                    <div class="organisation-content">
+                                        <div class="organisation-icon single-icon">
+                                            <i class="bi bi-people-fill"></i>
+                                        </div>
+
+                                        <h6 class="fw-bold mb-2">
+                                            Single Grouping
+                                        </h6>
+
+                                        <p class="text-muted small mb-2">
+                                            The class operates as one group without
+                                            separately managed sections.
+                                        </p>
+
+                                        <div class="example-label">
+                                            Example
+                                        </div>
+
+                                        <span class="example-value">
+                                            Basic 5 A
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="organisation-option w-100 h-100"
+                                       for="multiple_sections">
+
+                                    <input
+                                        type="radio"
+                                        name="organisation_type"
+                                        id="multiple_sections"
+                                        value="multiple"
+                                        class="form-check-input"
+                                        required
+                                        checked
+                                    >
+
+                                    <div class="organisation-content">
+                                        <div class="organisation-icon multiple-icon">
+                                            <i class="bi bi-diagram-3-fill"></i>
+                                        </div>
+
+                                        <h6 class="fw-bold mb-2">
+                                            Multiple Sections
+                                        </h6>
+
+                                        <p class="text-muted small mb-2">
+                                            The class contains separate groups
+                                            managed independently.
+                                        </p>
+
+                                        <div class="example-label">
+                                            Example
+                                        </div>
+
+                                        <span class="example-value">
+                                            Basic 5 A, Basic 5 B, Basic 5 C
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="form-text mt-2">
+                            Choose the arrangement that matches how your school
+                            manages this class.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            id="description"
+                            class="form-control"
+                            rows="3"
+                            maxlength="255"
+                            placeholder="Optional description of this class"
+                        ></textarea>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Save Class
+                        </button>
+
+                        <a href="{{ url_for('classes.index') }}"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .organisation-option {
+        display: block;
+        position: relative;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .organisation-option:hover {
+        border-color: #0891b2;
+        background: #f8fafc;
+    }
+
+    .organisation-option:has(input:checked) {
+        border: 2px solid #0891b2;
+        background: #ecfeff;
+        padding: 15px;
+    }
+
+    .organisation-option input {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        cursor: pointer;
+    }
+
+    .organisation-content {
+        padding-right: 24px;
+    }
+
+    .organisation-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 14px;
+    }
+
+    .single-icon {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .multiple-icon {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .example-label {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 12px;
+        margin-bottom: 4px;
+    }
+
+    .example-value {
+        display: inline-block;
+        color: #0e7490;
+        font-size: 13px;
+        font-weight: 600;
+        background: #cffafe;
+        padding: 5px 9px;
+        border-radius: 6px;
+    }
+
+    @media (max-width: 575.98px) {
+        .organisation-option {
+            padding: 14px;
+        }
+
+        .organisation-option:has(input:checked) {
+            padding: 13px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .organisation-option {
+            transition: none;
+        }
+    }
+</style>
+
+{% endblock %}
